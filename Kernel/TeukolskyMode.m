@@ -16,6 +16,7 @@ BeginPackage["Teukolsky`TeukolskyMode`",
 	{"Teukolsky`",
 	 "Teukolsky`TeukolskyRadial`",
 	 "Teukolsky`ConvolveSource`",
+	 "Teukolsky`ConvolveLorenzSource`",
 	 "KerrGeodesics`",
 	 "KerrGeodesics`KerrGeoOrbit`",
      "KerrGeodesics`OrbitalFrequencies`",
@@ -59,6 +60,9 @@ TeukolskyPointParticleMode::mino = "Orbit parametrization \"`1`\" is not current
 
 
 TeukolskyPointParticleMode::sopt = "Option `1` not supported for static (\[Omega]=0) modes.";
+
+
+TeukolskyPointParticleMode::lorenztrace = "Source type \"LorenzTrace\" requires s=0 but s=`1` given.";
 
 
 (* ::Subsection::Closed:: *)
@@ -149,7 +153,15 @@ TeukolskyPointParticleMode[s_Integer, l_Integer, m_Integer, n_Integer, k_Integer
   
   S = SpinWeightedSpheroidalHarmonicS[s, l, m, a \[Omega]];
 
-  Z = Teukolsky`ConvolveSource`Private`ConvolveSource[s, l, m, n, k, R, S, orbit];
+  Switch[type,
+    "Weyl" | "Maxwell" | "Scalar",
+      Z = Teukolsky`ConvolveSource`Private`ConvolveSource[s, l, m, n, k, R, S, orbit];,
+    "Lorenz",
+      Z = Teukolsky`ConvolveLorenzSource`Private`ConvolveLorenzSource[s, l, m, n, k, R, S, orbit];,
+    "LorenzTrace",
+      If[s != 0, Message[TeukolskyPointParticleMode::lorenztrace, s]; Return[$Failed]];
+      Z = Teukolsky`ConvolveLorenzSource`Private`ConvolveLorenzTraceSource[s, l, m, n, k, R, S, orbit];
+  ];
 
   assoc = <| "s" -> s, 
 		     "l" -> l,
