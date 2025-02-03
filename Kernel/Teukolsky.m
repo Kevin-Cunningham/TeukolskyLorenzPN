@@ -45,6 +45,8 @@ Get["Teukolsky`TeukolskyRadial`"];
 Get["Teukolsky`TeukolskyMode`"];
 Get["Teukolsky`NumericalIntegration`"];
 Get["Teukolsky`ConvolveSource`"];
+Get["Teukolsky`ConvolveLorenzSource`"];
+Get["Teukolsky`LorenzKappa`"];
 Get["Teukolsky`PN`"];
 
 (* Forwarding aliases for the contexts the public symbols lived in before they were moved to Teukolsky`, so
