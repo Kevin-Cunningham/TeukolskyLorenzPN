@@ -33,7 +33,7 @@ Begin["`Private`"];
 ConvolveLorenzSource::todo = "This calculation has not been implemented yet. Try doing a circular orbit.";
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Convolve Source*)
 
 
@@ -306,8 +306,8 @@ ConvolveLorenzSourcePointParticleSpherical[s:-1, k_Integer, R_, SH_, orbit_] :=
   
   \[Xi] = m(\[CapitalDelta]\[Phi]\[Theta][q\[Theta]0]-q\[Phi]0) - \[Omega](\[CapitalDelta]t\[Theta][q\[Theta]0]-qt0) - k q\[Theta]0;
 
-  ZIn = 2(-2)(Sqrt[2]/(I \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
-  ZUp = 2(-2)(Sqrt[2]/(I \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZIn = (-2)(Sqrt[2]/(I \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZUp = (-2)(Sqrt[2]/(I \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
 
   Clear[a, p, \[ScriptCapitalE], \[ScriptCapitalL], \[Theta]pi, u\[Theta]pi, r0, ur0, \[CapitalDelta], \[CapitalDelta]p, K0, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta], \[CapitalDelta]t\[Theta], \[CapitalDelta]\[Phi]\[Theta], qt0, qr0, q\[Theta]0, q\[Phi]0, m, \[Omega], \[Lambda], W, \[Theta]q, u\[Theta]q, RIn, dRIn, RUp, dRUp, integrand, \[Alpha]In, \[Alpha]Up, \[Xi], wpIn, wpUp];
   <| "\[ScriptCapitalI]" -> ZUp, "\[ScriptCapitalH]" -> ZIn |>
@@ -642,8 +642,8 @@ ConvolveLorenzSourcePointParticleSpherical[s:1, k_Integer, R_, SH_, orbit_] :=
   
   \[Xi] = m(\[CapitalDelta]\[Phi]\[Theta][q\[Theta]0]-q\[Phi]0) - \[Omega](\[CapitalDelta]t\[Theta][q\[Theta]0]-qt0) - k q\[Theta]0;
 
-  ZIn = 2(-2)(Sqrt[2]/(I \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
-  ZUp = 2(-2)(Sqrt[2]/(I \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZIn = (-2)(Sqrt[2]/(I \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZUp = (-2)(Sqrt[2]/(I \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
 
   Clear[a, p, \[ScriptCapitalE], \[ScriptCapitalL], \[Theta]pi, u\[Theta]pi, r0, ur0, \[CapitalDelta], \[CapitalDelta]p, K0, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta], \[CapitalDelta]t\[Theta], \[CapitalDelta]\[Phi]\[Theta], qt0, qr0, q\[Theta]0, q\[Phi]0, m, \[Omega], \[Lambda], W, \[Theta]q, u\[Theta]q, RIn, dRIn, RUp, dRUp, integrand, \[Alpha]In, \[Alpha]Up, \[Xi], wpIn, wpUp];
   <| "\[ScriptCapitalI]" -> ZUp, "\[ScriptCapitalH]" -> ZIn |>
@@ -977,8 +977,8 @@ ConvolveLorenzSourcePointParticleSpherical[s:0, k_Integer, R_, SH_, orbit_] :=
   
   \[Xi] = m(\[CapitalDelta]\[Phi]\[Theta][q\[Theta]0]-q\[Phi]0) - \[Omega](\[CapitalDelta]t\[Theta][q\[Theta]0]-qt0) - k q\[Theta]0;
 
-  ZIn = 2(-2)(I/(4 \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
-  ZUp = 2(-2)(I/(4 \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZIn = (-2)(I/(4 \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZUp = (-2)(I/(4 \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
 
   Clear[a, p, \[ScriptCapitalE], \[ScriptCapitalL], \[Theta]pi, u\[Theta]pi, r0, ur0, \[CapitalDelta], \[CapitalDelta]p, K0, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta], \[CapitalDelta]t\[Theta], \[CapitalDelta]\[Phi]\[Theta], qt0, qr0, q\[Theta]0, q\[Phi]0, m, \[Omega], \[Lambda], W, \[Theta]q, u\[Theta]q, RIn, dRIn, RUp, dRUp, integrand, \[Alpha]In, \[Alpha]Up, \[Xi], wpIn, wpUp];
   <| "\[ScriptCapitalI]" -> ZUp, "\[ScriptCapitalH]" -> ZIn |>
