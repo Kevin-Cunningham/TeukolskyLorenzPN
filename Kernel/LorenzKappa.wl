@@ -52,7 +52,18 @@ rs[r_,a_]:=r+2/(rp[a,1]-rm[a,1]) (rp[a,1] Log[(r-rp[a,1])/2]-rm[a,1] Log[(r-rm[a
 \[Phi]Reg[r_,a_]:=a /(rp[a,1]-rm[a,1]) Log[(r-rp[a,1])/(r-rm[a,1])];
 
 
-(* ::Section::Closed:: *)
+(* ::Subsection:: *)
+(*Coupling*)
+
+
+SphericalCoupling[l_,j_,m_]:=Quiet[1/(2\[Pi]) (1/3 KroneckerDelta[l,j]+2/3 Sqrt[(2l+1)/(2j+1)]ClebschGordan[{l,m},{2,0},{j,m}]ClebschGordan[{l,0},{2,0},{j,0}]),{ClebschGordan::tri,ClebschGordan::phy}];
+(*ExpansionCoeffs[l_,m_,0]:=KroneckerDelta[l,#]&;
+ExpansionCoeffs[l_,m_,a\[Omega]_]:=Chop/@ SpinWeightedSpheroidalHarmonicS[0,l,m,a\[Omega],"Method"->{"SphericalExpansion","NumTerms"->20}]["ExpansionCoefficients"];
+
+\[Gamma][\[ScriptL]_,j_,m_,a\[Omega]_]:=With[{lmax = m+10},Sum[ExpansionCoeffs[\[ScriptL],m,a\[Omega]][\[ScriptL]p]ExpansionCoeffs[j,m,a\[Omega]][jp]\[ScriptC]2lj[\[ScriptL]p,jp,m],{\[ScriptL]p,m,lmax},{jp,m,lmax}]]*)
+
+
+(* ::Section:: *)
 (*\[Kappa]Mode*)
 
 
@@ -94,7 +105,7 @@ KappaMode[assoc_Association][key_String]/;KeyExistsQ[assoc, key]:= assoc[key];
 
 
 
-(* ::Subsection::Closed:: *)
+(* ::Subsection:: *)
 (*Numerical Evaluation*)
 
 
@@ -109,9 +120,9 @@ Derivative[n_][KappaMode[assoc_Association]["In"]][r:(_?NumericQ|{_?NumericQ..})
 
 
 (*Don't need higher derivs for now*)
-(*\[Kappa]HigherDerivRule = Derivative[n_][\[Kappa]][\[Rho]]/;n>=2 :> D[1/(a^2-2 \[Rho]+\[Rho]^2)(1/2 h0[\[Rho]] (\[Rho]^2+a^2 \[Gamma])-\[Kappa][\[Rho]] (-\[Lambda]+(-a m+(a^2+\[Rho]^2) \[Omega])^2/(a^2-2 \[Rho]+\[Rho]^2))-(-2+2 \[Rho]) (\[Kappa]^\[Prime])[\[Rho]]),{\[Rho],n-2}];
-Derivative[n_][KappaMode[assoc_]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n>2 := (Derivative[n][\[Kappa]][\[Rho]]//.\[Kappa]HigherDerivRule)/.{\[Kappa][r]->assoc["RadialFunctions"]["Up"][r],\[Kappa]'[r]->assoc["RadialFunctionDerivatives"]["Up"][r],\[Lambda]->assoc["Eigenvalue"],\[Omega]->assoc["\[Omega]"]};
-Derivative[n_][KappaMode[assoc_]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n>2 := assoc["RadialFunctionDerivatives"]["In"][r];*)
+\[Kappa]HigherDerivRule = Derivative[n_][\[Kappa]][\[Rho]]/;n>=2 :> D[(1/2 h[\[Rho]] (assoc["a"]^2 assoc["\[Gamma]"]+\[Rho]^2 KroneckerDelta[assoc["j"],assoc["l"]])-(-assoc["Eigenvalue"]+(assoc["a"] assoc["m"]-(\[Rho]^2+assoc["a"]^2) assoc["\[Omega]"])^2/((-2+\[Rho]) \[Rho]+assoc["a"]^2)) \[Kappa][\[Rho]]-2 (-1+\[Rho]) Derivative[1][\[Kappa]][\[Rho]])/((-2+\[Rho]) \[Rho]+assoc["a"]^2),{\[Rho],n-2}];
+Derivative[n_][KappaMode[assoc_]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n>2 := Derivative[n][\[Kappa]][\[Rho]]//.\[Kappa]HigherDerivRule/.{\[Kappa][\[Rho]]->assoc["RadialFunctions"]["Up"][\[Rho]],\[Kappa]'[\[Rho]]->assoc["RadialFunctionDerivatives"]["Up"][\[Rho]],h[\[Rho]]-> assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalI]"][\[Rho]],Derivative[p_][h][\[Rho]]:>Derivative[p][ assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalI]"]][\[Rho]]}/.\[Rho]->r
+Derivative[n_][KappaMode[assoc_]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n>2 := Derivative[n][\[Kappa]][\[Rho]]//.\[Kappa]HigherDerivRule/.{\[Kappa][\[Rho]]->assoc["RadialFunctions"]["In"][\[Rho]],\[Kappa]'[\[Rho]]->assoc["RadialFunctionDerivatives"]["In"][\[Rho]],h[\[Rho]]-> assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalH]"][\[Rho]],Derivative[p_][h][\[Rho]]:>Derivative[p][ assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalH]"]][\[Rho]]}/.\[Rho]->r;
 
 
 (* ::Section::Closed:: *)
@@ -163,17 +174,6 @@ Return[\[Kappa]PointParticleModeGeneric[l,j,m,k,orbit,opts]]
 	
 \[Kappa]PointParticleMode[ l_Integer, j_Integer, m_Integer, n_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /; eccentricOrbitQ[orbit] :=
     \[Kappa]PointParticleMode[l, j, m, n, 0, orbit, opts]
-
-
-(* ::Subsection::Closed:: *)
-(*Coupling*)
-
-
-SphericalCoupling[l_,j_,m_]:=Quiet[1/(2\[Pi]) (1/3 KroneckerDelta[l,j]+2/3 Sqrt[(2l+1)/(2j+1)]ClebschGordan[{l,m},{2,0},{j,m}]ClebschGordan[{l,0},{2,0},{j,0}]),{ClebschGordan::tri,ClebschGordan::phy}];
-(*ExpansionCoeffs[l_,m_,0]:=KroneckerDelta[l,#]&;
-ExpansionCoeffs[l_,m_,a\[Omega]_]:=Chop/@ SpinWeightedSpheroidalHarmonicS[0,l,m,a\[Omega],"Method"->{"SphericalExpansion","NumTerms"->20}]["ExpansionCoefficients"];
-
-\[Gamma][\[ScriptL]_,j_,m_,a\[Omega]_]:=With[{lmax = m+10},Sum[ExpansionCoeffs[\[ScriptL],m,a\[Omega]][\[ScriptL]p]ExpansionCoeffs[j,m,a\[Omega]][jp]\[ScriptC]2lj[\[ScriptL]p,jp,m],{\[ScriptL]p,m,lmax},{jp,m,lmax}]]*)
 
 
 (* ::Section::Closed:: *)
@@ -365,7 +365,7 @@ dh\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH]},
   ];*)
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Circular*)
 
 
@@ -670,7 +670,7 @@ If[debug,Print["Starting"]];
 ]*)
 
 
-(* ::Subsubsection::Closed:: *)
+(* ::Subsubsection:: *)
 (*Newer Version based off eccentric (Does any l, j values)*)
 
 
@@ -1104,7 +1104,7 @@ Options[\[Kappa]PointParticleModeSpherical] = {"Domain" -> Automatic,"BoundaryLo
   ]
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Eccentric*)
 
 
@@ -1232,11 +1232,11 @@ Options[\[Kappa]PointParticleModeEccentric] = {"Domain" -> Automatic,"BoundaryLo
   
   {PIn[n],dPIn[n]} ={P,P'}/. NDSolve[
   ODESystem\[ScriptCapitalH],  {P,P'},{r,Domain[[1]],Domain[[2]]},
-  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching"][[1]];
+  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity(*,Method->"StiffnessSwitching"*)][[1]];
   
   {PUp[n],dPUp[n]} = {P,P'}/. NDSolve[
   ODESystem\[ScriptCapitalI],{P,P'},{r,Domain[[1]],Domain[[2]]},
-  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching"][[1]];
+  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity(*,Method->"StiffnessSwitching"*)][[1]];
   
   \[Kappa]In[n] =Function[{\[Rho]}, 1/\[Rho] E^( - I \[Omega][n] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PIn[n][\[Rho]]];
   \[Kappa]Up[n] =Function[{\[Rho]}, 1/\[Rho] E^( + I \[Omega][n] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PUp[n][\[Rho]]];
