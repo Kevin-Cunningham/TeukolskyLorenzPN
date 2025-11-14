@@ -873,7 +873,7 @@ ConvolveLorenzSourcePointParticleEccentric[s:0, n_Integer, R_, SH_, orbit_] :=
 ]
 
 
-(* ::Subsection:: *)
+(* ::Subsection::Closed:: *)
 (*s= 0 ( \[Chi] ) Spherical*)
 
 
