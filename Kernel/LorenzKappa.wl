@@ -795,7 +795,7 @@ Options[\[Kappa]ParticularSolution] = {"Domain" -> Automatic,"SphericalTerms"->A
   ]*)
 
 
-(* ::Subsection::Closed:: *)
+(* ::Subsection:: *)
 (*Integration (NEW)*)
 
 
@@ -924,7 +924,7 @@ Options[\[Kappa]ParticularSolution] = {"Domain" -> Automatic,"SphericalTerms"->A
 
 
 
-(* ::Subsubsection::Closed:: *)
+(* ::Subsubsection:: *)
 (*Version that gets the chi coeffs at the same time*)
 
 
@@ -1044,6 +1044,7 @@ Options[\[Kappa]ParticularSolution] = {"Domain" -> Automatic,"SphericalTerms"->A
   "d\[Chi]" -> <|"Up"->(Evaluate[Z\[Chi]I dhUp[#]]&), "In"->(Evaluate[Z\[Chi]H dhIn[#]]&)|>,
   "\[Gamma]"->\[Gamma],
   "Amplitudes"-><|"\[ScriptCapitalI]"->ZI,"\[ScriptCapitalH]"->ZH|>,
+  "\[Chi]Amplitudes"-><|"\[ScriptCapitalI]"->Z\[Chi]I,"\[ScriptCapitalH]"->Z\[Chi]H|>,
   "Grid"-><|"Up"->PUp["Grid"],"Up"->PIn["Grid"]|>,
   "BoundaryLocations"-><|"In"->r\[ScriptCapitalH],"Up"->r\[ScriptCapitalI]|>
   |>
