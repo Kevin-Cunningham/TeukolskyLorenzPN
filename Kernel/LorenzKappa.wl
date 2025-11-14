@@ -78,117 +78,6 @@ If[EvenQ[l+j],
 ]
 
 
-(* ::Section::Closed:: *)
-(*\[Kappa]Mode*)
-
-
-(* ::Subsection::Closed:: *)
-(*Output format*)
-
-
-KappaMode /:
- MakeBoxes[tm:KappaMode[assoc_], form:(StandardForm|TraditionalForm)] :=
- Module[{summary, extended},
-  summary = {Row[{BoxForm`SummaryItem[{"s: ", assoc["s"]}], "  ",
-                  BoxForm`SummaryItem[{"l: ", assoc["l"]}], "  ",
-                  BoxForm`SummaryItem[{"j: ", assoc["j"]}], "  ",
-                  BoxForm`SummaryItem[{"m: ", assoc["m"]}], "  ",
-                  BoxForm`SummaryItem[{"a: ", assoc["a"]}], "  ",
-                  BoxForm`SummaryItem[{"\[Omega]: ", assoc["\[Omega]"]}]}],
-             BoxForm`SummaryItem[{"Type: ", First[assoc["Type"]]}]};
-  extended = {BoxForm`SummaryItem[{"n: ", assoc["n"]}],
-              BoxForm`SummaryItem[{"k: ", assoc["k"]}],
-              BoxForm`SummaryItem[{"Eigenvalue: ", assoc["Eigenvalue"]}],
-              BoxForm`SummaryItem[{"Type details: ", Column[Rest[assoc["Type"]]]}]};
-  BoxForm`ArrangeSummaryBox[
-    KappaMode,
-    tm,
-    None,
-    summary,
-    extended,
-    form
-  ]
-];
-
-
-(* ::Subsection::Closed:: *)
-(*Accessing attributes*)
-
-
-KappaMode[assoc_Association][key_String]/;KeyExistsQ[assoc, key]:= assoc[key];
-
-
-(* ::Subsection::Closed:: *)
-(*Numerical Evaluation*)
-
-
-(*toDo:*)
-Derivative[n_][KappaMode[assoc_Association]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 := 
-Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],\[Kappa]r =assoc["RadialFunctions"]["Up"][r],d\[Kappa]r =assoc["RadialFunctionDerivatives"]["Up"][r],hr =assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalI]"][r],dhr =assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalI]"]'[r],\[Kappa],\[Kappa]n,h,r0},
-
-\[Kappa]n = Derivative[n][\[Kappa]][r0]//.{Derivative[i_][\[Kappa]][r0]/;i>=2 :> D[(KroneckerDelta[l,j]r0^2+a^2 \[Gamma])/(2 (r0^2-2 r0 +a^2)) h[r0]-(2(r0-1))/(r0^2-2 r0 +a^2) \[Kappa]'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])\[Kappa][r0],{r0,i-2}],Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]};
-\[Kappa]n/.{\[Kappa][r0]->\[Kappa]r,\[Kappa]'[r0]->d\[Kappa]r,h[r0]->hr,h'[r0]->dhr,r0->r}
-];
-Derivative[n_][KappaMode[assoc_Association]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 :=
-Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],\[Kappa]r =assoc["RadialFunctions"]["In"][r],d\[Kappa]r =assoc["RadialFunctionDerivatives"]["In"][r],hr =assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalH]"][r],dhr =assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalH]"]'[r],\[Kappa],\[Kappa]n,h,r0},
-
-\[Kappa]n = Derivative[n][\[Kappa]][r0]//.{Derivative[i_][\[Kappa]][r0]/;i>=2 :> D[(KroneckerDelta[l,j]r0^2+a^2 \[Gamma])/(2 (r0^2-2 r0 +a^2)) h[r0]-(2(r0-1))/(r0^2-2 r0 +a^2) \[Kappa]'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])\[Kappa][r0],{r0,i-2}],Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]} ;
-\[Kappa]n/.{\[Kappa][r0]->\[Kappa]r,\[Kappa]'[r0]->d\[Kappa]r,h[r0]->hr,h'[r0]->dhr,r0->r}
-];
-
-
-(*Kappa itself*)
-KappaMode[assoc_Association]["Up"][r:(_?NumericQ|{_?NumericQ..})] := assoc["RadialFunctions"]["Up"][r];
-KappaMode[assoc_Association]["In"][r:(_?NumericQ|{_?NumericQ..})] := assoc["RadialFunctions"]["In"][r];
-
-Derivative[n_][KappaMode[assoc_Association]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["RadialFunctionDerivatives"]["Up"][r];
-Derivative[n_][KappaMode[assoc_Association]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["RadialFunctionDerivatives"]["In"][r];
-(*Redundant*)
-(*Derivative[n_][KappaMode[assoc_Association]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n==2 :=1/((-2+r) r+assoc["a"]^2) (-2 (-1+r) assoc["RadialFunctionDerivatives"]["Up"][r]-(-assoc["Eigenvalue"]+(assoc["a"] assoc["m"]-(r^2+assoc["a"]^2) assoc["\[Omega]"])^2/((-2+r) r+assoc["a"]^2)) assoc["RadialFunctions"]["Up"][r]+1/2 (KroneckerDelta[assoc["l"],assoc["j"]]r^2+assoc["a"]^2 assoc["\[Gamma]"]) assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalI]"][r]);
-Derivative[n_][KappaMode[assoc_Association]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n==2 :=1/((-2+r) r+assoc["a"]^2) (-2 (-1+r) assoc["RadialFunctionDerivatives"]["In"][r]-(-assoc["Eigenvalue"]+(assoc["a"] assoc["m"]-(r^2+assoc["a"]^2) assoc["\[Omega]"])^2/((-2+r) r+assoc["a"]^2)) assoc["RadialFunctions"]["In"][r]+1/2 (KroneckerDelta[assoc["l"],assoc["j"]]r^2+assoc["a"]^2 assoc["\[Gamma]"]) assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalH]"][r]);*)
-
-
-(* ::Section::Closed:: *)
-(*\[Kappa]PointParticleMode*)
-
-
-SyntaxInformation[\[Kappa]PointParticleMode] =
- {"ArgumentsPattern" -> {_, _, _, _., _., _, OptionsPattern[]}};
-
-
-Options[\[Kappa]PointParticleMode] = {"Domain" -> Automatic,"BoundaryLocations"->Automatic,"hlMode"->Automatic, "hjMode"->Automatic,"nLimits"->Automatic,"Method"->Automatic};
-
-(*hlMode and hjMode should both be associations*)
-
-
-\[Kappa]PointParticleMode[ l_Integer, j_Integer, m_Integer, nPlaceHolder_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]]:=
-Module[{},
-If[
-MemberQ[orbit["Type"],"Bound"]&&MemberQ[orbit["Type"],"Circular"]&&MemberQ[orbit["Type"],"Equatorial"],
-Return[\[Kappa]PointParticleModeCircular[l,j,m,orbit,opts]]
-]; 
-
-If[
-MemberQ[orbit["Type"],"Bound"]&&MemberQ[orbit["Type"],"Eccentric"]&&MemberQ[orbit["Type"],"Equatorial"],
-Return[\[Kappa]PointParticleModeEccentric[l,j,m,orbit,opts]]
-];
- 
-If[
-MemberQ[orbit["Type"],"Bound"]&&MemberQ[orbit["Type"],"Circular"]&&MemberQ[orbit["Type"],"Inclined"],
-Return[\[Kappa]PointParticleModeSpherical[l,j,m,k,orbit,opts]]
-];
-
-If[
-MemberQ[orbit["Type"],"Bound"]&&MemberQ[orbit["Type"],"Eccentric"]&&MemberQ[orbit["Type"],"Inclined"],
-Return[\[Kappa]PointParticleModeGeneric[l,j,m,k,orbit,opts]]
-];    
-]
-
-
-(* ::Subsection::Closed:: *)
-(*Special cases*)
-
-
 \[Kappa]PointParticleMode[l_Integer, j_Integer, m_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /; circularOrbitQ[orbit] :=
   \[Kappa]PointParticleMode[ l, j, m, 0, 0, orbit, opts]
   
@@ -204,7 +93,7 @@ Return[\[Kappa]PointParticleModeGeneric[l,j,m,k,orbit,opts]]
 
 
 (* ::Subsubsection::Closed:: *)
-(*From TPPMode*)
+(*From TPPMode (Means calculating the trace piece first, which isn't ideal)*)
 
 
 KappaBCs[hMode_,{r\[ScriptCapitalH]_,r\[ScriptCapitalI]_}]:=Module[{a= hMode["a"],m = hMode["m"],\[Omega] = hMode["\[Omega]"],
@@ -333,7 +222,7 @@ dh\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH]},
 
 
 (* ::Subsubsection::Closed:: *)
-(*pade approximant*)
+(*pade approximant  (Unreliable)*)
 
 
 KappaBCsPade[m_,a_,\[Omega]_,\[Lambda]_,Amplitudes_,{r\[ScriptCapitalH]_,r\[ScriptCapitalI]_}]:=Module[{n1=20,n2=20, Num\[ScriptCapitalI]Terms,Num\[ScriptCapitalH]Terms = 20,
@@ -715,11 +604,676 @@ hSumNew = Sum[\[Delta]^i dh[i],{i,0,n}];
   ];*)
 
 
+(* ::Section:: *)
+(*Particular Solutions*)
+
+
+SyntaxInformation[\[Kappa]ParticularSolution] =
+ {"ArgumentsPattern" -> {_, _, _, _, OptionsPattern[]}};
+ 
+(*Options[\[Kappa]ParticularSolution] = {"Domain" -> Automatic,"BoundaryLocations"->Automatic,"hlMode"->Automatic,Method->Automatic,"Amplitudes"->Automatic,"SphericalTerms"->Automatic};*)
+Options[\[Kappa]ParticularSolution] = {"Domain" -> Automatic,"SphericalTerms"->Automatic,"Chi"->False,"Debug"->False};
+
+
+(* ::Subsection::Closed:: *)
+(*Integration (OLD)*)
+
+
+(*\[Kappa]ParticularSolution[ l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;(AllTrue[orbit["Frequencies"], InexactNumberQ]):=
+ Module[{assoc, Domain, Prec,S, \[Omega],\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta], \[Lambda],\[Lambda]l, bl,bj, rMin, rMax, a, p, e, x,s=0,\[Gamma],hl,hj,
+ rp,rm,\[CapitalOmega]p,Num\[ScriptCapitalH]Terms=5,Num\[ScriptCapitalI]Terms=5,r\[ScriptCapitalH],r\[ScriptCapitalI],ch,dh,c\[Kappa]2,d\[Kappa]2,c\[Kappa]0,d\[Kappa]0,\[Beta]in,\[Beta]up,d\[Beta]in,d\[Beta]up,\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
+ \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH], ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,BLs,numterms,Coeffs,UpCoeffs,InCoeffs,
+ nMin,nMax,\[Lambda]i,N0,t0,r0,\[Theta]0,\[Phi]0,ti,ri,\[Theta]i,\[Phi]i,\[CapitalDelta]\[Kappa],\[CapitalDelta]d\[Kappa],HUp,HIn,dHUp,dHIn,BigH,Big\[CapitalDelta]\[Kappa],\[Rho],\[Alpha],P,Q,PUp,PIn,dPUp,dPIn,QUp,QIn,dQUp,dQIn,hIn,hUp,dhIn,dhUp,Amplitudes,TRIn,TRUp,ZI,ZH},
+  
+    
+  {a, p, e, x} = orbit /@ {"a", "p", "e", "Inclination"};
+  Prec = Precision[p];  
+  {\[CapitalUpsilon]t,\[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta], \[CapitalUpsilon]\[Phi]} = {"\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(t\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(r\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(\[Theta]\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(\[Phi]\)]\)"}/.orbit["Frequencies"];
+  {\[CapitalOmega]r, \[CapitalOmega]\[Theta], \[CapitalOmega]\[Phi]} = (1/\[CapitalUpsilon]t){\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi]};
+  {t0,r0,\[Theta]0,\[Phi]0} = orbit["Trajectory"];
+  
+  rp = 1+Sqrt[1-a^2];
+  rm = 1-Sqrt[1-a^2];
+  {rMin,rMax} = {p/(1+e), p/(1-e)};
+  \[Omega] = m \[CapitalOmega]\[Phi] + n \[CapitalOmega]r + k \[CapitalOmega]\[Theta];
+  \[CapitalOmega]p = \[Omega] - (a m)/(2 rp);
+  
+  BLs = OptionValue["BoundaryLocations"];
+  Domain = OptionValue["Domain"];
+  
+  {r\[ScriptCapitalH],r\[ScriptCapitalI]} =  If[MatchQ[BLs,{x_/;NumericQ[x],y_/;NumericQ[y]}],BLs,SetPrecision[{rp+10^-6,40},Prec]];
+  Domain = If[MatchQ[Domain,{x_/;NumericQ[x],y_/;NumericQ[y]}],Domain,{r\[ScriptCapitalH],r\[ScriptCapitalI]}];
+  
+  If[
+  MatchQ[OptionValue["hlMode"], TeukolskyMode[_]],
+  hl=OptionValue["hlMode"];S = hl["AngularFunction"];
+  ,
+  S = SpinWeightedSpheroidalHarmonicS[0,l,m,a \[Omega],Method->{"SphericalExpansion","NumTerms"->If[IntegerQ[OptionValue["SphericalTerms"]],OptionValue["SphericalTerms"],Automatic]}]
+  (*Message[\[Kappa]PointParticleMode::hModes,l];Return[$Failed];*)
+  ];
+  
+  Amplitudes= If[MatchQ[OptionValue["Amplitudes"],<|"\[ScriptCapitalI]"->_,"\[ScriptCapitalH]"->_|>],OptionValue["Amplitudes"],<|"\[ScriptCapitalI]"->1,"\[ScriptCapitalH]"->1|>];   
+  
+  
+  \[Lambda] = S["Eigenvalue"]; (*These will always be the \[Lambda]j's*)
+  If[a==0,
+  \[Gamma]= (*2\[Pi]*) SphericalCoupling[l,l,m];
+  ,
+  \[Gamma] = GammaCoupling[S,S];
+  ];
+    
+  If[ToString[OptionValue["Method"]]=="BoyeurLindquist",
+  (*Set BCs*)
+  {\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],h\[ScriptCapitalI],dh\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],h\[ScriptCapitalH],dh\[ScriptCapitalH]} = {"\[Kappa]2\[ScriptCapitalI]","d\[Kappa]2\[ScriptCapitalI]","\[Kappa]0\[ScriptCapitalI]","d\[Kappa]0\[ScriptCapitalI]","h\[ScriptCapitalI]","dh\[ScriptCapitalI]","\[Kappa]2\[ScriptCapitalH]","d\[Kappa]2\[ScriptCapitalH]","\[Kappa]0\[ScriptCapitalH]","d\[Kappa]0\[ScriptCapitalH]","h\[ScriptCapitalH]","dh\[ScriptCapitalH]"}/.If[MatchQ[OptionValue["hlMode"], TeukolskyMode[_]],KappaBCs[hl,{r\[ScriptCapitalH],r\[ScriptCapitalI]/Abs[\[Omega]]}],KappaBCsPade[m,a,\[Omega],\[Lambda],Amplitudes,{r\[ScriptCapitalH],r\[ScriptCapitalI] (l+1/2)/Abs[\[Omega]]}]];
+   
+  (*Define ODEs to Solve*)
+  
+  ODESystem\[ScriptCapitalH] = 
+  SetPrecision[
+  {
+  ((-2+2 r) \[Kappa]'[r]+ (a^2-2 r+r^2)\[Kappa]''[r]+(((r^2+a^2)\[Omega]-m a)^2/(r^2-2r+a^2)-\[Lambda])\[Kappa][r])==(1/2)(r^2+a^2 \[Gamma]) h0[r],
+  ((-2+2 r) h0'[r]+ (a^2-2 r+r^2)h0''[r]+(((r^2+a^2)\[Omega]-m a)^2/(r^2-2r+a^2)-\[Lambda])h0[r])==0,
+  \[Kappa][r\[ScriptCapitalH]]==\[Kappa]2\[ScriptCapitalH]+a^2 \[Gamma] \[Kappa]0\[ScriptCapitalH],
+  \[Kappa]'[r\[ScriptCapitalH]]==d\[Kappa]2\[ScriptCapitalH] + a^2 \[Gamma] d\[Kappa]0\[ScriptCapitalH],
+  h0[r\[ScriptCapitalH]] == h\[ScriptCapitalH],
+  h0'[r\[ScriptCapitalH]]== dh\[ScriptCapitalH]
+  }
+  ,
+  Precision[p]];
+  ODESystem\[ScriptCapitalI] = 
+  SetPrecision[
+  {
+  ((-2+2 r) \[Kappa]'[r]+ (a^2-2 r+r^2)\[Kappa]''[r]+(((r^2+a^2)\[Omega]-m a)^2/(r^2-2r+a^2)-\[Lambda])\[Kappa][r])==(1/2)(r^2+a^2 \[Gamma]) h0[r],
+  ((-2+2 r) h0'[r]+ (a^2-2 r+r^2)h0''[r]+(((r^2+a^2)\[Omega]-m a)^2/(r^2-2r+a^2)-\[Lambda])h0[r])==0,
+  \[Kappa][Abs[r\[ScriptCapitalI]/\[Omega]]]==\[Kappa]2\[ScriptCapitalI]+a^2 \[Gamma] \[Kappa]0\[ScriptCapitalI],
+  \[Kappa]'[Abs[r\[ScriptCapitalI]/\[Omega]]]==d\[Kappa]2\[ScriptCapitalI]+  a^2 \[Gamma] d\[Kappa]0\[ScriptCapitalI],
+  h0[Abs[r\[ScriptCapitalI]/\[Omega]]] == h\[ScriptCapitalI],
+  h0'[Abs[r\[ScriptCapitalI]/\[Omega]]]== dh\[ScriptCapitalI]
+  }
+  ,
+  Precision[p]];
+  
+  {\[Kappa]In,d\[Kappa]In} ={\[Kappa],\[Kappa]'}/. NDSolve[
+  ODESystem\[ScriptCapitalH],{\[Kappa],\[Kappa]'},{r,Domain[[1]],Domain[[2]]},
+  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity(*,Method->"StiffnessSwitching"*)][[1]];
+  
+  {\[Kappa]Up,d\[Kappa]Up} = {\[Kappa],\[Kappa]'}/. NDSolve[
+  ODESystem\[ScriptCapitalI],{\[Kappa],\[Kappa]'},{r,Domain[[1]],Domain[[2]]},
+  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity(*,Method->"StiffnessSwitching"*)][[1]];
+  
+  ,
+ 
+  (*Hyperboloidal coords*)
+  
+  {\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],h\[ScriptCapitalI],dh\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],h\[ScriptCapitalH],dh\[ScriptCapitalH]} = {"\[Kappa]2\[ScriptCapitalI]","d\[Kappa]2\[ScriptCapitalI]","\[Kappa]0\[ScriptCapitalI]","d\[Kappa]0\[ScriptCapitalI]","h\[ScriptCapitalI]","dh\[ScriptCapitalI]","\[Kappa]2\[ScriptCapitalH]","d\[Kappa]2\[ScriptCapitalH]","\[Kappa]0\[ScriptCapitalH]","d\[Kappa]0\[ScriptCapitalH]","h\[ScriptCapitalH]","dh\[ScriptCapitalH]"}/. If[MatchQ[OptionValue["hlMode"], TeukolskyMode[_]],KappaBCs[hl,{r\[ScriptCapitalH],r\[ScriptCapitalI]/Abs[\[Omega]]}],KappaBCsPade[m,a,\[Omega],\[Lambda],Amplitudes,{r\[ScriptCapitalH],r\[ScriptCapitalI] (l+1/2)/Abs[\[Omega]]}]];
+  
+  (*Define ODEs to Solve*)
+  ODESystem\[ScriptCapitalH] =
+  SetPrecision[
+  {-(((a^2+(-2+r) r) Q[r] (r^2+a^2 \[Gamma]))/(2 r^4))+((a^2+(-2+r) r)^2 (a^2+2 (-1+Sqrt[1-a^2])-r (-2+2 Sqrt[1-a^2]+r)) (P[r] (-((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda])))+2 a r (-I a^3-I a (-2+r) r) \[Omega])+r (a^2+(-2+r) r) (-2 I (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][P][r]-r (a^2+(-2+r) r) Derivative[2][P][r])))/((1+Sqrt[1-a^2]-r)^2 r^6 (-1+Sqrt[1-a^2]+r)^4)==0,1/r^6 Q[r] ((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (I a^3+I a (-2+r) r) \[Omega])+(2 I (a^2+(-2+r) r) (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][Q][r])/r^5+((a^2+(-2+r) r)^2 Derivative[2][Q][r])/r^4==0,P[r\[ScriptCapitalH]]==E^(-I m \[Phi]Reg[r\[ScriptCapitalH],a]+I rs[r\[ScriptCapitalH],a] \[Omega]) r\[ScriptCapitalH] (\[Kappa]2\[ScriptCapitalH]+a^2 \[Kappa]0\[ScriptCapitalH] \[Gamma]),Derivative[1][P][r\[ScriptCapitalH]]==1/(a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) E^(I (-m \[Phi]Reg[r\[ScriptCapitalH],a]+rs[r\[ScriptCapitalH],a] \[Omega])) (r\[ScriptCapitalH] (a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) (d\[Kappa]2\[ScriptCapitalH]+a^2 d\[Kappa]0\[ScriptCapitalH] \[Gamma])+(\[Kappa]2\[ScriptCapitalH]+a^2 \[Kappa]0\[ScriptCapitalH] \[Gamma]) (-I a m r\[ScriptCapitalH]+a^2 (1+I r\[ScriptCapitalH] \[Omega])+r\[ScriptCapitalH] (-2+r\[ScriptCapitalH]+I r\[ScriptCapitalH]^2 \[Omega]))),Q[r\[ScriptCapitalH]]==E^(-I m \[Phi]Reg[r\[ScriptCapitalH],a]+I rs[r\[ScriptCapitalH],a] \[Omega]) h\[ScriptCapitalH] r\[ScriptCapitalH],Derivative[1][Q][r\[ScriptCapitalH]]==1/(a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) E^(I (-m \[Phi]Reg[r\[ScriptCapitalH],a]+rs[r\[ScriptCapitalH],a] \[Omega])) (dh\[ScriptCapitalH] r\[ScriptCapitalH] (a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH])+h\[ScriptCapitalH] (-I a m r\[ScriptCapitalH]+a^2 (1+I r\[ScriptCapitalH] \[Omega])+r\[ScriptCapitalH] (-2+r\[ScriptCapitalH]+I r\[ScriptCapitalH]^2 \[Omega])))}
+  ,
+  Precision[p]];
+  ODESystem\[ScriptCapitalI] = 
+  SetPrecision[
+ {-(((a^2+(-2+r) r) Q[r] (r^2+a^2 \[Gamma]))/(2 r^4))+1/((1+Sqrt[1-a^2]-r)^2 r^6 (-1+Sqrt[1-a^2]+r)^4) (a^2+(-2+r) r)^2 (a^2+2 (-1+Sqrt[1-a^2])-r (-2+2 Sqrt[1-a^2]+r)) (P[r] (-((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda])))+2 a r (I a^3+2 a^2 m r+I a (-2+r) r+2 m r^3) \[Omega])+r (a^2+(-2+r) r) (-2 I (I a^2-I r+a m r+r (a^2+r^2) \[Omega]) Derivative[1][P][r]-r (a^2+(-2+r) r) Derivative[2][P][r]))==0,(Q[r] ((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (-I a^3-2 a^2 m r-I a (-2+r) r-2 m r^3) \[Omega]))/r^6+(2 I (a^2+(-2+r) r) (I a^2-I r+a m r+r (a^2+r^2) \[Omega]) Derivative[1][Q][r])/r^5+((a^2+(-2+r) r)^2 Derivative[2][Q][r])/r^4==0,P[r\[ScriptCapitalI]/Abs[\[Omega]]]==(E^(-I m \[Phi]Reg[r\[ScriptCapitalI]/Abs[\[Omega]],a]-I rs[r\[ScriptCapitalI]/Abs[\[Omega]],a] \[Omega]) r\[ScriptCapitalI] (\[Kappa]2\[ScriptCapitalI]+a^2 \[Kappa]0\[ScriptCapitalI] \[Gamma]))/Abs[\[Omega]],Derivative[1][P][r\[ScriptCapitalI]/Abs[\[Omega]]]==(E^(-I (m \[Phi]Reg[r\[ScriptCapitalI]/Abs[\[Omega]],a]+rs[r\[ScriptCapitalI]/Abs[\[Omega]],a] \[Omega])) ((r\[ScriptCapitalI] (a^2+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]))/Abs[\[Omega]]) (d\[Kappa]2\[ScriptCapitalI]+a^2 d\[Kappa]0\[ScriptCapitalI] \[Gamma]))/Abs[\[Omega]]+(\[Kappa]2\[ScriptCapitalI]+a^2 \[Kappa]0\[ScriptCapitalI] \[Gamma]) (-((I a m r\[ScriptCapitalI])/Abs[\[Omega]])+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]-(I r\[ScriptCapitalI]^2 \[Omega])/Abs[\[Omega]]^2))/Abs[\[Omega]]+a^2 (1-(I r\[ScriptCapitalI] \[Omega])/Abs[\[Omega]]))))/(a^2+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]))/Abs[\[Omega]]),Q[r\[ScriptCapitalI]/Abs[\[Omega]]]==(E^(-I m \[Phi]Reg[r\[ScriptCapitalI]/Abs[\[Omega]],a]-I rs[r\[ScriptCapitalI]/Abs[\[Omega]],a] \[Omega]) h\[ScriptCapitalI] r\[ScriptCapitalI])/Abs[\[Omega]],Derivative[1][Q][r\[ScriptCapitalI]/Abs[\[Omega]]]==(E^(-I (m \[Phi]Reg[r\[ScriptCapitalI]/Abs[\[Omega]],a]+rs[r\[ScriptCapitalI]/Abs[\[Omega]],a] \[Omega])) ((dh\[ScriptCapitalI] r\[ScriptCapitalI] (a^2+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]))/Abs[\[Omega]]))/Abs[\[Omega]]+h\[ScriptCapitalI] (-((I a m r\[ScriptCapitalI])/Abs[\[Omega]])+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]-(I r\[ScriptCapitalI]^2 \[Omega])/Abs[\[Omega]]^2))/Abs[\[Omega]]+a^2 (1-(I r\[ScriptCapitalI] \[Omega])/Abs[\[Omega]]))))/(a^2+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]))/Abs[\[Omega]])}
+  ,
+  Precision[p]];
+  
+  
+  {PIn,dPIn,QIn,dQIn} ={P,P',Q,Q'}/. NDSolve[
+  ODESystem\[ScriptCapitalH],  {P,P',Q,Q'},{r,Domain[[1]],Domain[[2]]},
+  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching",InterpolationOrder->All,StartingStepSize->0.1,MaxStepSize->0.1 ][[1]];
+  
+  {PUp,dPUp,QUp,dQUp} = {P,P',Q,Q'}/. NDSolve[
+  ODESystem\[ScriptCapitalI],{P,P',Q,Q'},{r,Domain[[1]],Domain[[2]]},
+  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching",InterpolationOrder->All,StartingStepSize->0.1,MaxStepSize->0.1 ][[1]];
+  
+  \[Kappa]In =Function[{\[Rho]}, 1/\[Rho] E^( - I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PIn[\[Rho]]];
+  \[Kappa]Up =Function[{\[Rho]}, 1/\[Rho] E^( + I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PUp[\[Rho]]];
+  
+  d\[Kappa]In= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (-\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1-I \[Rho] \[Omega])+\[Rho] (2-\[Rho]-I \[Rho]^2 \[Omega])) PIn[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dPIn[\[Rho]])];
+  d\[Kappa]Up= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (+\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1+I \[Rho] \[Omega])+\[Rho] (2-\[Rho]+I \[Rho]^2 \[Omega])) PUp[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dPUp[\[Rho]])];
+  
+  hIn =Function[{\[Rho]}, 1/\[Rho] E^( - I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) QIn[\[Rho]]];
+  hUp =Function[{\[Rho]}, 1/\[Rho] E^( + I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) QUp[\[Rho]]];
+  
+  dhIn= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (-\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1-I \[Rho] \[Omega])+\[Rho] (2-\[Rho]-I \[Rho]^2 \[Omega])) QIn[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dQIn[\[Rho]])];
+  dhUp= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (+\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1+I \[Rho] \[Omega])+\[Rho] (2-\[Rho]+I \[Rho]^2 \[Omega])) QUp[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dQUp[\[Rho]])];  
+  ];
+  
+  TRUp = TeukolskyRadialFunction[s, l, m, a, \[Omega],
+     Association["s" -> s, "l" -> l, "m" -> m, "a" -> a, "\[Omega]" -> \[Omega], "Eigenvalue" -> \[Lambda],
+      "BoundaryConditions" -> "Up", "Domain" -> Domain,
+      "RadialFunction" -> hUp
+     ]
+    ];
+    
+  TRIn = TeukolskyRadialFunction[s, l, m, a, \[Omega],
+     Association["s" -> s, "l" -> l, "m" -> m, "a" -> a, "\[Omega]" -> \[Omega], "Eigenvalue" -> \[Lambda],
+      "BoundaryConditions" -> "In", "Domain" -> Domain,"Amplitudes"->TeukolskyRadial[s,l,m,a,\[Omega]]["In"]["Amplitudes"],
+      "RadialFunction" -> hIn
+     ]
+    ];  
+  {ZI,ZH} = 4{"\[ScriptCapitalI]","\[ScriptCapitalH]"}/. Teukolsky`ConvolveSource`Private`ConvolveSource[0,l,m,n,k,<|"In"->TRIn,"Up"->TRUp|>,S,orbit];
+  
+  assoc =   
+  KappaParticularMode[
+  <|
+  "Orbit"->orbit,
+  "s" -> 0,
+  "l" -> l,
+  "j" -> l,
+  "m"-> m,
+  "n"->n,
+  "k" ->k,
+  "a" -> a,
+  "\[Omega]" -> \[Omega],
+  "Eigenvalue" -> \[Lambda],
+  "Type" ->{"LorenzGaugeReconstructionEccentric","field"-> "\[Kappa]", "Semi-latus Rectum" -> p, "Eccentricity" -> e,"Inclination"->x},
+  "rmin" -> rMin,
+  "rmax" -> rMax,
+  "Domain" -> Domain,
+  "RadialFunctions" ->
+  <|"Up"->(Evaluate[ZI \[Kappa]Up[#]]&), "In"->(Evaluate[ZH \[Kappa]In[#]]&)|>
+  ,
+  "RadialFunctionDerivatives" ->
+  <|"Up"->(Evaluate[ZI d\[Kappa]Up[#]]&),"In"->(Evaluate[ZH d\[Kappa]In[#]]&)|>
+  ,
+  "AngularFunction" -> S,
+  "h" -> <|"Up"->(Evaluate[ZI hUp[#]]&), "In"->(Evaluate[ZH hIn[#]]&)|>,
+  "dh" -> <|"Up"->(Evaluate[ZI dhUp[#]]&), "In"->(Evaluate[ZH dhIn[#]]&)|>,
+  "\[Gamma]"->\[Gamma],
+  "Amplitudes"-><|"\[ScriptCapitalI]"->ZI,"\[ScriptCapitalH]"->ZH|>,
+  "Grid"-><|"Up"->PUp["Grid"],"Up"->PIn["Grid"]|>,
+  "BoundaryLocations"-><|"In"->r\[ScriptCapitalH],"Up"->r\[ScriptCapitalI]|>
+  |>
+  ];
+  Clear[ Prec,\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta], \[Lambda]l, bl,bj,hl,hj,
+ rp,rm,\[CapitalOmega]p,Num\[ScriptCapitalH]Terms,Num\[ScriptCapitalI]Terms,r\[ScriptCapitalH],r\[ScriptCapitalI],ch,dh,c\[Kappa]2,d\[Kappa]2,c\[Kappa]0,d\[Kappa]0,\[Beta]in,\[Beta]up,d\[Beta]in,d\[Beta]up,\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
+ \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH], ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,BLs,numterms,Coeffs];
+  assoc
+  ]*)
+
+
+(* ::Subsection::Closed:: *)
+(*Integration (NEW)*)
+
+
+\[Kappa]ParticularSolution[l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;(AllTrue[orbit["Frequencies"], InexactNumberQ]&&OptionValue["Chi"]==False):=
+ Module[{assoc, Domain, Prec,S, \[Omega],\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta], \[Lambda],  rMin, rMax, a, p, e, x,s=0,\[Gamma],
+ rp,rm,\[CapitalOmega]p,r\[ScriptCapitalH],r\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
+ \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH], ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,numterms,
+ \[Rho],P,Q,PUp,PIn,dPUp,dPIn,QUp,QIn,dQUp,dQIn,hIn,hUp,dhIn,dhUp,TRIn,TRUp,ZI,ZH,debug},
+  debug = OptionValue["Debug"];
+  {a, p, e, x} = orbit /@ {"a", "p", "e", "Inclination"};
+  Prec = Precision[p];  
+  {\[CapitalUpsilon]t,\[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta], \[CapitalUpsilon]\[Phi]} = {"\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(t\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(r\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(\[Theta]\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(\[Phi]\)]\)"}/.orbit["Frequencies"];
+  {\[CapitalOmega]r, \[CapitalOmega]\[Theta], \[CapitalOmega]\[Phi]} = (1/\[CapitalUpsilon]t){\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi]};
+  
+  
+  rp = 1+Sqrt[1-a^2];
+  rm = 1-Sqrt[1-a^2];
+  {rMin,rMax} = {p/(1+e), p/(1-e)};
+  \[Omega] = m \[CapitalOmega]\[Phi] + n \[CapitalOmega]r + k \[CapitalOmega]\[Theta];
+  \[CapitalOmega]p = \[Omega] - (a m)/(2 rp);
+  
+  S = SpinWeightedSpheroidalHarmonicS[0,l,m,a \[Omega],Method->{"SphericalExpansion","NumTerms"->If[IntegerQ[OptionValue["SphericalTerms"]],OptionValue["SphericalTerms"],Automatic]}];
+  \[Lambda] = S["Eigenvalue"]; (*These will always be the \[Lambda]j's*)
+  If[a==0,
+  \[Gamma]= (*2\[Pi]*) SphericalCoupling[l,l,m];
+  ,
+  \[Gamma] = GammaCoupling[S,S];
+  ];
+    
+  (*Hyperboloidal coords*)
+  
+  {\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],h\[ScriptCapitalI],dh\[ScriptCapitalI],r\[ScriptCapitalI]} = {"\[Kappa]2\[ScriptCapitalI]","d\[Kappa]2\[ScriptCapitalI]","\[Kappa]0\[ScriptCapitalI]","d\[Kappa]0\[ScriptCapitalI]","h\[ScriptCapitalI]","dh\[ScriptCapitalI]","r\[ScriptCapitalI]"}/.KappaUpBC[l,m,a,\[Omega],\[Lambda]];
+  {\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],h\[ScriptCapitalH],dh\[ScriptCapitalH],r\[ScriptCapitalH]} = {"\[Kappa]2\[ScriptCapitalH]","d\[Kappa]2\[ScriptCapitalH]","\[Kappa]0\[ScriptCapitalH]","d\[Kappa]0\[ScriptCapitalH]","h\[ScriptCapitalH]","dh\[ScriptCapitalH]","r\[ScriptCapitalH]"}/.KappaInBC[l,m,a,\[Omega],\[Lambda]];
+  If[debug,Print["Up Boundary: "<>ToString[r\[ScriptCapitalI]]<>", In Boundary: "<>ToString[r\[ScriptCapitalH]]]];
+  Domain = OptionValue["Domain"];
+  Domain = If[MatchQ[Domain,{x_/;NumericQ[x],y_/;NumericQ[y]}],SetPrecision[Domain,Prec],{r\[ScriptCapitalH],r\[ScriptCapitalI]}];
+  
+  (*Define ODEs to Solve*)
+  ODESystem\[ScriptCapitalH] =
+  SetPrecision[
+  {-(((a^2+(-2+r) r) Q[r] (r^2+a^2 \[Gamma]))/(2 r^4))+((a^2+(-2+r) r)^2 (a^2+2 (-1+Sqrt[1-a^2])-r (-2+2 Sqrt[1-a^2]+r)) (P[r] (-((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda])))+2 a r (-I a^3-I a (-2+r) r) \[Omega])+r (a^2+(-2+r) r) (-2 I (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][P][r]-r (a^2+(-2+r) r) Derivative[2][P][r])))/((1+Sqrt[1-a^2]-r)^2 r^6 (-1+Sqrt[1-a^2]+r)^4)==0,1/r^6 Q[r] ((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (I a^3+I a (-2+r) r) \[Omega])+(2 I (a^2+(-2+r) r) (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][Q][r])/r^5+((a^2+(-2+r) r)^2 Derivative[2][Q][r])/r^4==0,P[r\[ScriptCapitalH]]==E^(-I m \[Phi]Reg[r\[ScriptCapitalH],a]+I rs[r\[ScriptCapitalH],a] \[Omega]) r\[ScriptCapitalH] (\[Kappa]2\[ScriptCapitalH]+a^2 \[Kappa]0\[ScriptCapitalH] \[Gamma]),Derivative[1][P][r\[ScriptCapitalH]]==1/(a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) E^(I (-m \[Phi]Reg[r\[ScriptCapitalH],a]+rs[r\[ScriptCapitalH],a] \[Omega])) (r\[ScriptCapitalH] (a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) (d\[Kappa]2\[ScriptCapitalH]+a^2 d\[Kappa]0\[ScriptCapitalH] \[Gamma])+(\[Kappa]2\[ScriptCapitalH]+a^2 \[Kappa]0\[ScriptCapitalH] \[Gamma]) (-I a m r\[ScriptCapitalH]+a^2 (1+I r\[ScriptCapitalH] \[Omega])+r\[ScriptCapitalH] (-2+r\[ScriptCapitalH]+I r\[ScriptCapitalH]^2 \[Omega]))),Q[r\[ScriptCapitalH]]==E^(-I m \[Phi]Reg[r\[ScriptCapitalH],a]+I rs[r\[ScriptCapitalH],a] \[Omega]) h\[ScriptCapitalH] r\[ScriptCapitalH],Derivative[1][Q][r\[ScriptCapitalH]]==1/(a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) E^(I (-m \[Phi]Reg[r\[ScriptCapitalH],a]+rs[r\[ScriptCapitalH],a] \[Omega])) (dh\[ScriptCapitalH] r\[ScriptCapitalH] (a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH])+h\[ScriptCapitalH] (-I a m r\[ScriptCapitalH]+a^2 (1+I r\[ScriptCapitalH] \[Omega])+r\[ScriptCapitalH] (-2+r\[ScriptCapitalH]+I r\[ScriptCapitalH]^2 \[Omega])))}
+  ,
+  Precision[p]];
+  ODESystem\[ScriptCapitalI] = 
+  SetPrecision[
+ {1/r (a^2+(-2+r) r) (-2+a^2+2 Sqrt[1-a^2]+2 r-2 Sqrt[1-a^2] r-r^2) (2 ((-2+r) r^2 (2+r \[Lambda])+a^4 (-2+2 I r \[Omega])+2 a^3 m r (I+2 r \[Omega])+a^2 r (6+r (-2+\[Lambda]-4 I \[Omega])+2 I r^2 \[Omega])+2 a m r^2 (-2 I+I r+2 r^2 \[Omega])) P[r]+r (a^2+(-2+r) r) ((r^3+a^2 r \[Gamma]) Q[r]-4 I (a m r+a^2 (I+r \[Omega])+r (-I+r^2 \[Omega])) Derivative[1][P][r]-2 r (a^2+(-2+r) r) Derivative[2][P][r]))==0,1/r^6 (((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (-I a^3-2 a^2 m r-I a (-2+r) r-2 m r^3) \[Omega]) Q[r]+2 I r (a^2+(-2+r) r) (a m r+a^2 (I+r \[Omega])+r (-I+r^2 \[Omega])) Derivative[1][Q][r]+r^2 (a^2+(-2+r) r)^2 Derivative[2][Q][r])==0,P[r\[ScriptCapitalI]]==E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) r\[ScriptCapitalI] (a^2 \[Gamma] \[Kappa]0\[ScriptCapitalI]+\[Kappa]2\[ScriptCapitalI]),Derivative[1][P][r\[ScriptCapitalI]]==(E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) (r\[ScriptCapitalI] (a^2+(-2+r\[ScriptCapitalI]) r\[ScriptCapitalI]) (d\[Kappa]2\[ScriptCapitalI]+a^2 d\[Kappa]0\[ScriptCapitalI] \[Gamma])+(a^2 \[Gamma] \[Kappa]0\[ScriptCapitalI]+\[Kappa]2\[ScriptCapitalI]) (-I a m r\[ScriptCapitalI]+a^2 (1-I r\[ScriptCapitalI] \[Omega])+r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]-I r\[ScriptCapitalI]^2 \[Omega]))))/(a^2+(-2+r\[ScriptCapitalI]) r\[ScriptCapitalI]),Q[r\[ScriptCapitalI]]==E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) h\[ScriptCapitalI] r\[ScriptCapitalI],Derivative[1][Q][r\[ScriptCapitalI]]==(E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) (-I a h\[ScriptCapitalI] m r\[ScriptCapitalI]+a^2 (h\[ScriptCapitalI]+dh\[ScriptCapitalI] r\[ScriptCapitalI]-I h\[ScriptCapitalI] r\[ScriptCapitalI] \[Omega])+r\[ScriptCapitalI] (dh\[ScriptCapitalI] (-2+r\[ScriptCapitalI]) r\[ScriptCapitalI]+h\[ScriptCapitalI] (-2+r\[ScriptCapitalI]-I r\[ScriptCapitalI]^2 \[Omega]))))/(a^2+(-2+r\[ScriptCapitalI]) r\[ScriptCapitalI])}
+  ,
+  Precision[p]];
+  
+  
+  If[debug,  Print["NDSolve In"]];
+  {PIn,dPIn,QIn,dQIn} ={P,P',Q,Q'}/. NDSolve[
+  ODESystem\[ScriptCapitalH],  {P,P',Q,Q'},{r,Domain[[1]],(11/10)rMax},
+  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching",InterpolationOrder->All,StartingStepSize->0.1,MaxStepSize->0.1 ][[1]];
+  
+  If[debug,  Print["NDSolve Up"]];
+  {PUp,dPUp,QUp,dQUp} = {P,P',Q,Q'}/. NDSolve[
+  ODESystem\[ScriptCapitalI],{P,P',Q,Q'},{r,(9/10)rMin,Domain[[2]]},
+  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching",InterpolationOrder->All,StartingStepSize->0.1,MaxStepSize->0.1 ][[1]];
+  
+  \[Kappa]In =Function[{\[Rho]}, 1/\[Rho] E^( - I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PIn[\[Rho]]];
+  \[Kappa]Up =Function[{\[Rho]}, 1/\[Rho] E^( + I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PUp[\[Rho]]];
+  
+  d\[Kappa]In= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (-\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1-I \[Rho] \[Omega])+\[Rho] (2-\[Rho]-I \[Rho]^2 \[Omega])) PIn[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dPIn[\[Rho]])];
+  d\[Kappa]Up= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (+\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1+I \[Rho] \[Omega])+\[Rho] (2-\[Rho]+I \[Rho]^2 \[Omega])) PUp[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dPUp[\[Rho]])];
+  
+  hIn =Function[{\[Rho]}, 1/\[Rho] E^( - I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) QIn[\[Rho]]];
+  hUp =Function[{\[Rho]}, 1/\[Rho] E^( + I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) QUp[\[Rho]]];
+  
+  dhIn= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (-\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1-I \[Rho] \[Omega])+\[Rho] (2-\[Rho]-I \[Rho]^2 \[Omega])) QIn[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dQIn[\[Rho]])];
+  dhUp= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (+\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1+I \[Rho] \[Omega])+\[Rho] (2-\[Rho]+I \[Rho]^2 \[Omega])) QUp[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dQUp[\[Rho]])];  
+  
+  If[debug,Print["Trace VoP"]];
+  TRUp = TeukolskyRadialFunction[s, l, m, a, \[Omega],
+     Association["s" -> s, "l" -> l, "m" -> m, "a" -> a, "\[Omega]" -> \[Omega], "Eigenvalue" -> \[Lambda],
+      "BoundaryConditions" -> "Up", "Domain" -> Domain,
+      "RadialFunction" -> hUp
+     ]
+    ];
+    
+  TRIn = TeukolskyRadialFunction[s, l, m, a, \[Omega],
+     Association["s" -> s, "l" -> l, "m" -> m, "a" -> a, "\[Omega]" -> \[Omega], "Eigenvalue" -> \[Lambda],
+      "BoundaryConditions" -> "In", "Domain" -> Domain,"Amplitudes"->TeukolskyRadial[s,l,m,a,\[Omega]]["In"]["Amplitudes"],
+      "RadialFunction" -> hIn
+     ]
+    ];  
+  {ZI,ZH} = 4{"\[ScriptCapitalI]","\[ScriptCapitalH]"}/. Teukolsky`ConvolveSource`Private`ConvolveSource[0,l,m,n,k,<|"In"->TRIn,"Up"->TRUp|>,S,orbit];
+  
+  assoc =   
+  KappaParticularMode[
+  <|
+  "Orbit"->orbit,
+  "s" -> 0,
+  "l" -> l,
+  "j" -> l,
+  "m"-> m,
+  "n"->n,
+  "k" ->k,
+  "a" -> a,
+  "\[Omega]" -> \[Omega],
+  "Eigenvalue" -> \[Lambda],
+  "Type" ->{"LorenzGaugeReconstructionEccentric","field"-> "\[Kappa]", "Semi-latus Rectum" -> p, "Eccentricity" -> e,"Inclination"->x},
+  "rmin" -> rMin,
+  "rmax" -> rMax,
+  "Domain" -> Domain,
+  "RadialFunctions" ->
+  <|"Up"->(Evaluate[ZI \[Kappa]Up[#]]&), "In"->(Evaluate[ZH \[Kappa]In[#]]&)|>
+  ,
+  "RadialFunctionDerivatives" ->
+  <|"Up"->(Evaluate[ZI d\[Kappa]Up[#]]&),"In"->(Evaluate[ZH d\[Kappa]In[#]]&)|>
+  ,
+  "AngularFunction" -> S,
+  "h" -> <|"Up"->(Evaluate[ZI hUp[#]]&), "In"->(Evaluate[ZH hIn[#]]&)|>,
+  "dh" -> <|"Up"->(Evaluate[ZI dhUp[#]]&), "In"->(Evaluate[ZH dhIn[#]]&)|>,
+  "\[Gamma]"->\[Gamma],
+  "Amplitudes"-><|"\[ScriptCapitalI]"->ZI,"\[ScriptCapitalH]"->ZH|>,
+  "Grid"-><|"Up"->PUp["Grid"],"Up"->PIn["Grid"]|>,
+  "BoundaryLocations"-><|"In"->r\[ScriptCapitalH],"Up"->r\[ScriptCapitalI]|>
+  |>
+  ];
+  Clear[ Prec,\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta],
+ rp,rm,\[CapitalOmega]p,r\[ScriptCapitalH],r\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
+ \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH], ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,numterms,debug];
+  assoc
+  ]
+
+
+
+(* ::Subsubsection::Closed:: *)
+(*Version that gets the chi coeffs at the same time*)
+
+
+\[Kappa]ParticularSolution[l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;(AllTrue[orbit["Frequencies"], InexactNumberQ]&&OptionValue["Chi"]==True):=
+ Module[{assoc, Domain, Prec,S, \[Omega],\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta], \[Lambda],  rMin, rMax, a, p, e, x,s=0,\[Gamma],
+ rp,rm,\[CapitalOmega]p,r\[ScriptCapitalH],r\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
+ \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH], ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,numterms,
+ \[Rho],P,Q,PUp,PIn,dPUp,dPIn,QUp,QIn,dQUp,dQIn,hIn,hUp,dhIn,dhUp,TRIn,TRUp,ZI,ZH,Z\[Chi]I,Z\[Chi]H,debug},
+  debug = OptionValue["Debug"];
+  {a, p, e, x} = orbit /@ {"a", "p", "e", "Inclination"};
+  Prec = Precision[p];  
+  {\[CapitalUpsilon]t,\[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta], \[CapitalUpsilon]\[Phi]} = {"\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(t\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(r\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(\[Theta]\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(\[Phi]\)]\)"}/.orbit["Frequencies"];
+  {\[CapitalOmega]r, \[CapitalOmega]\[Theta], \[CapitalOmega]\[Phi]} = (1/\[CapitalUpsilon]t){\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi]};
+  
+  
+  rp = 1+Sqrt[1-a^2];
+  rm = 1-Sqrt[1-a^2];
+  {rMin,rMax} = {p/(1+e), p/(1-e)};
+  \[Omega] = m \[CapitalOmega]\[Phi] + n \[CapitalOmega]r + k \[CapitalOmega]\[Theta];
+  \[CapitalOmega]p = \[Omega] - (a m)/(2 rp);
+  
+  S = SpinWeightedSpheroidalHarmonicS[0,l,m,a \[Omega],Method->{"SphericalExpansion","NumTerms"->If[IntegerQ[OptionValue["SphericalTerms"]],OptionValue["SphericalTerms"],Automatic]}];
+  \[Lambda] = S["Eigenvalue"]; (*These will always be the \[Lambda]j's*)
+  If[a==0,
+  \[Gamma]= (*2\[Pi]*) SphericalCoupling[l,l,m];
+  ,
+  \[Gamma] = GammaCoupling[S,S];
+  ];
+    
+  (*Hyperboloidal coords*)
+  
+  {\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],h\[ScriptCapitalI],dh\[ScriptCapitalI],r\[ScriptCapitalI]} = {"\[Kappa]2\[ScriptCapitalI]","d\[Kappa]2\[ScriptCapitalI]","\[Kappa]0\[ScriptCapitalI]","d\[Kappa]0\[ScriptCapitalI]","h\[ScriptCapitalI]","dh\[ScriptCapitalI]","r\[ScriptCapitalI]"}/.KappaUpBC[l,m,a,\[Omega],\[Lambda]];
+  {\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],h\[ScriptCapitalH],dh\[ScriptCapitalH],r\[ScriptCapitalH]} = {"\[Kappa]2\[ScriptCapitalH]","d\[Kappa]2\[ScriptCapitalH]","\[Kappa]0\[ScriptCapitalH]","d\[Kappa]0\[ScriptCapitalH]","h\[ScriptCapitalH]","dh\[ScriptCapitalH]","r\[ScriptCapitalH]"}/.KappaInBC[l,m,a,\[Omega],\[Lambda]];
+  If[debug,Print["Up Boundary: "<>ToString[r\[ScriptCapitalI]]<>", In Boundary: "<>ToString[r\[ScriptCapitalH]]]];
+  Domain = OptionValue["Domain"];
+  Domain = If[MatchQ[Domain,{x_/;NumericQ[x],y_/;NumericQ[y]}],SetPrecision[Domain,Prec],{r\[ScriptCapitalH],r\[ScriptCapitalI]}];
+  
+  (*Define ODEs to Solve*)
+  ODESystem\[ScriptCapitalH] =
+  SetPrecision[
+  {-(((a^2+(-2+r) r) Q[r] (r^2+a^2 \[Gamma]))/(2 r^4))+((a^2+(-2+r) r)^2 (a^2+2 (-1+Sqrt[1-a^2])-r (-2+2 Sqrt[1-a^2]+r)) (P[r] (-((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda])))+2 a r (-I a^3-I a (-2+r) r) \[Omega])+r (a^2+(-2+r) r) (-2 I (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][P][r]-r (a^2+(-2+r) r) Derivative[2][P][r])))/((1+Sqrt[1-a^2]-r)^2 r^6 (-1+Sqrt[1-a^2]+r)^4)==0,1/r^6 Q[r] ((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (I a^3+I a (-2+r) r) \[Omega])+(2 I (a^2+(-2+r) r) (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][Q][r])/r^5+((a^2+(-2+r) r)^2 Derivative[2][Q][r])/r^4==0,P[r\[ScriptCapitalH]]==E^(-I m \[Phi]Reg[r\[ScriptCapitalH],a]+I rs[r\[ScriptCapitalH],a] \[Omega]) r\[ScriptCapitalH] (\[Kappa]2\[ScriptCapitalH]+a^2 \[Kappa]0\[ScriptCapitalH] \[Gamma]),Derivative[1][P][r\[ScriptCapitalH]]==1/(a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) E^(I (-m \[Phi]Reg[r\[ScriptCapitalH],a]+rs[r\[ScriptCapitalH],a] \[Omega])) (r\[ScriptCapitalH] (a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) (d\[Kappa]2\[ScriptCapitalH]+a^2 d\[Kappa]0\[ScriptCapitalH] \[Gamma])+(\[Kappa]2\[ScriptCapitalH]+a^2 \[Kappa]0\[ScriptCapitalH] \[Gamma]) (-I a m r\[ScriptCapitalH]+a^2 (1+I r\[ScriptCapitalH] \[Omega])+r\[ScriptCapitalH] (-2+r\[ScriptCapitalH]+I r\[ScriptCapitalH]^2 \[Omega]))),Q[r\[ScriptCapitalH]]==E^(-I m \[Phi]Reg[r\[ScriptCapitalH],a]+I rs[r\[ScriptCapitalH],a] \[Omega]) h\[ScriptCapitalH] r\[ScriptCapitalH],Derivative[1][Q][r\[ScriptCapitalH]]==1/(a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) E^(I (-m \[Phi]Reg[r\[ScriptCapitalH],a]+rs[r\[ScriptCapitalH],a] \[Omega])) (dh\[ScriptCapitalH] r\[ScriptCapitalH] (a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH])+h\[ScriptCapitalH] (-I a m r\[ScriptCapitalH]+a^2 (1+I r\[ScriptCapitalH] \[Omega])+r\[ScriptCapitalH] (-2+r\[ScriptCapitalH]+I r\[ScriptCapitalH]^2 \[Omega])))}
+  ,
+  Precision[p]];
+  ODESystem\[ScriptCapitalI] = 
+  SetPrecision[
+ {1/r (a^2+(-2+r) r) (-2+a^2+2 Sqrt[1-a^2]+2 r-2 Sqrt[1-a^2] r-r^2) (2 ((-2+r) r^2 (2+r \[Lambda])+a^4 (-2+2 I r \[Omega])+2 a^3 m r (I+2 r \[Omega])+a^2 r (6+r (-2+\[Lambda]-4 I \[Omega])+2 I r^2 \[Omega])+2 a m r^2 (-2 I+I r+2 r^2 \[Omega])) P[r]+r (a^2+(-2+r) r) ((r^3+a^2 r \[Gamma]) Q[r]-4 I (a m r+a^2 (I+r \[Omega])+r (-I+r^2 \[Omega])) Derivative[1][P][r]-2 r (a^2+(-2+r) r) Derivative[2][P][r]))==0,1/r^6 (((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (-I a^3-2 a^2 m r-I a (-2+r) r-2 m r^3) \[Omega]) Q[r]+2 I r (a^2+(-2+r) r) (a m r+a^2 (I+r \[Omega])+r (-I+r^2 \[Omega])) Derivative[1][Q][r]+r^2 (a^2+(-2+r) r)^2 Derivative[2][Q][r])==0,P[r\[ScriptCapitalI]]==E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) r\[ScriptCapitalI] (a^2 \[Gamma] \[Kappa]0\[ScriptCapitalI]+\[Kappa]2\[ScriptCapitalI]),Derivative[1][P][r\[ScriptCapitalI]]==(E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) (r\[ScriptCapitalI] (a^2+(-2+r\[ScriptCapitalI]) r\[ScriptCapitalI]) (d\[Kappa]2\[ScriptCapitalI]+a^2 d\[Kappa]0\[ScriptCapitalI] \[Gamma])+(a^2 \[Gamma] \[Kappa]0\[ScriptCapitalI]+\[Kappa]2\[ScriptCapitalI]) (-I a m r\[ScriptCapitalI]+a^2 (1-I r\[ScriptCapitalI] \[Omega])+r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]-I r\[ScriptCapitalI]^2 \[Omega]))))/(a^2+(-2+r\[ScriptCapitalI]) r\[ScriptCapitalI]),Q[r\[ScriptCapitalI]]==E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) h\[ScriptCapitalI] r\[ScriptCapitalI],Derivative[1][Q][r\[ScriptCapitalI]]==(E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) (-I a h\[ScriptCapitalI] m r\[ScriptCapitalI]+a^2 (h\[ScriptCapitalI]+dh\[ScriptCapitalI] r\[ScriptCapitalI]-I h\[ScriptCapitalI] r\[ScriptCapitalI] \[Omega])+r\[ScriptCapitalI] (dh\[ScriptCapitalI] (-2+r\[ScriptCapitalI]) r\[ScriptCapitalI]+h\[ScriptCapitalI] (-2+r\[ScriptCapitalI]-I r\[ScriptCapitalI]^2 \[Omega]))))/(a^2+(-2+r\[ScriptCapitalI]) r\[ScriptCapitalI])}
+  ,
+  Precision[p]];
+  
+  
+  If[debug,  Print["NDSolve In"]];
+  {PIn,dPIn,QIn,dQIn} ={P,P',Q,Q'}/. NDSolve[
+  ODESystem\[ScriptCapitalH],  {P,P',Q,Q'},{r,Domain[[1]],(11/10)rMax},
+  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching",InterpolationOrder->All,StartingStepSize->0.1,MaxStepSize->0.1 ][[1]];
+  
+  If[debug,  Print["NDSolve Up"]];
+  {PUp,dPUp,QUp,dQUp} = {P,P',Q,Q'}/. NDSolve[
+  ODESystem\[ScriptCapitalI],{P,P',Q,Q'},{r,(9/10)rMin,Domain[[2]]},
+  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching",InterpolationOrder->All,StartingStepSize->0.1,MaxStepSize->0.1 ][[1]];
+  
+  \[Kappa]In =Function[{\[Rho]}, 1/\[Rho] E^( - I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PIn[\[Rho]]];
+  \[Kappa]Up =Function[{\[Rho]}, 1/\[Rho] E^( + I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PUp[\[Rho]]];
+  
+  d\[Kappa]In= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (-\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1-I \[Rho] \[Omega])+\[Rho] (2-\[Rho]-I \[Rho]^2 \[Omega])) PIn[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dPIn[\[Rho]])];
+  d\[Kappa]Up= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (+\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1+I \[Rho] \[Omega])+\[Rho] (2-\[Rho]+I \[Rho]^2 \[Omega])) PUp[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dPUp[\[Rho]])];
+  
+  hIn =Function[{\[Rho]}, 1/\[Rho] E^( - I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) QIn[\[Rho]]];
+  hUp =Function[{\[Rho]}, 1/\[Rho] E^( + I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) QUp[\[Rho]]];
+  
+  dhIn= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (-\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1-I \[Rho] \[Omega])+\[Rho] (2-\[Rho]-I \[Rho]^2 \[Omega])) QIn[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dQIn[\[Rho]])];
+  dhUp= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (+\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1+I \[Rho] \[Omega])+\[Rho] (2-\[Rho]+I \[Rho]^2 \[Omega])) QUp[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dQUp[\[Rho]])];  
+  
+  If[debug,Print["Trace VoP"]];
+  TRUp = TeukolskyRadialFunction[s, l, m, a, \[Omega],
+     Association["s" -> s, "l" -> l, "m" -> m, "a" -> a, "\[Omega]" -> \[Omega], "Eigenvalue" -> \[Lambda],
+      "BoundaryConditions" -> "Up", "Domain" -> Domain,
+      "RadialFunction" -> hUp
+     ]
+    ];
+    
+  TRIn = TeukolskyRadialFunction[s, l, m, a, \[Omega],
+     Association["s" -> s, "l" -> l, "m" -> m, "a" -> a, "\[Omega]" -> \[Omega], "Eigenvalue" -> \[Lambda],
+      "BoundaryConditions" -> "In", "Domain" -> Domain,"Amplitudes"->TeukolskyRadial[s,l,m,a,\[Omega]]["In"]["Amplitudes"],
+      "RadialFunction" -> hIn
+     ]
+    ];
+      
+  {ZI,ZH} = 4{"\[ScriptCapitalI]","\[ScriptCapitalH]"}/. Teukolsky`ConvolveSource`Private`ConvolveSource[0,l,m,n,k,<|"In"->TRIn,"Up"->TRUp|>,S,orbit];
+  {Z\[Chi]I,Z\[Chi]H} = {"\[ScriptCapitalI]","\[ScriptCapitalH]"}/.Teukolsky`ConvolveLorenzSource`Private`ConvolveLorenzSource[0,l,m,n,k,<|"In"->TRIn,"Up"->TRUp|>,S,orbit];
+  assoc =   
+  KappaParticularMode[
+  <|
+  "Orbit"->orbit,
+  "s" -> 0,
+  "l" -> l,
+  "j" -> l,
+  "m"-> m,
+  "n"->n,
+  "k" ->k,
+  "a" -> a,
+  "\[Omega]" -> \[Omega],
+  "Eigenvalue" -> \[Lambda],
+  "Type" ->{"LorenzGaugeReconstructionEccentric","field"-> "\[Kappa]", "Semi-latus Rectum" -> p, "Eccentricity" -> e,"Inclination"->x},
+  "rmin" -> rMin,
+  "rmax" -> rMax,
+  "Domain" -> Domain,
+  "RadialFunctions" ->
+  <|"Up"->(Evaluate[ZI \[Kappa]Up[#]]&), "In"->(Evaluate[ZH \[Kappa]In[#]]&)|>
+  ,
+  "RadialFunctionDerivatives" ->
+  <|"Up"->(Evaluate[ZI d\[Kappa]Up[#]]&),"In"->(Evaluate[ZH d\[Kappa]In[#]]&)|>
+  ,
+  "AngularFunction" -> S,
+  "h" -> <|"Up"->(Evaluate[ZI hUp[#]]&), "In"->(Evaluate[ZH hIn[#]]&)|>,
+  "dh" -> <|"Up"->(Evaluate[ZI dhUp[#]]&), "In"->(Evaluate[ZH dhIn[#]]&)|>,
+  "\[Chi]" -> <|"Up"->(Evaluate[Z\[Chi]I hUp[#]]&), "In"->(Evaluate[Z\[Chi]H hIn[#]]&)|>,
+  "d\[Chi]" -> <|"Up"->(Evaluate[Z\[Chi]I dhUp[#]]&), "In"->(Evaluate[Z\[Chi]H dhIn[#]]&)|>,
+  "\[Gamma]"->\[Gamma],
+  "Amplitudes"-><|"\[ScriptCapitalI]"->ZI,"\[ScriptCapitalH]"->ZH|>,
+  "Grid"-><|"Up"->PUp["Grid"],"Up"->PIn["Grid"]|>,
+  "BoundaryLocations"-><|"In"->r\[ScriptCapitalH],"Up"->r\[ScriptCapitalI]|>
+  |>
+  ];
+  Clear[ Prec,\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta],
+ rp,rm,\[CapitalOmega]p,r\[ScriptCapitalH],r\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
+ \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH], ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,numterms,debug];
+  assoc
+  ]
+
+
+
+
+(* ::Subsection::Closed:: *)
+(*Output format*)
+
+
+KappaParticularMode /:
+ MakeBoxes[tm:KappaParticularMode[assoc_], form:(StandardForm|TraditionalForm)] :=
+ Module[{summary, extended},
+  summary = {Row[{BoxForm`SummaryItem[{"s: ", assoc["s"]}], "  ",
+                  BoxForm`SummaryItem[{"l: ", assoc["l"]}], "  ",
+                  BoxForm`SummaryItem[{"j: ", assoc["j"]}], "  ",
+                  BoxForm`SummaryItem[{"m: ", assoc["m"]}], "  ",
+                  BoxForm`SummaryItem[{"a: ", assoc["a"]}], "  ",
+                  BoxForm`SummaryItem[{"\[Omega]: ", assoc["\[Omega]"]}]}],
+             BoxForm`SummaryItem[{"Type: ", First[assoc["Type"]]}]};
+  extended = {BoxForm`SummaryItem[{"n: ", assoc["n"]}],
+              BoxForm`SummaryItem[{"k: ", assoc["k"]}],
+              BoxForm`SummaryItem[{"Eigenvalue: ", assoc["Eigenvalue"]}],
+              BoxForm`SummaryItem[{"Type details: ", Column[Rest[assoc["Type"]]]}]};
+  BoxForm`ArrangeSummaryBox[
+    KappaParticularMode,
+    tm,
+    None,
+    summary,
+    extended,
+    form
+  ]
+];
+
+
+(* ::Subsection::Closed:: *)
+(*Special Cases*)
+
+
+\[Kappa]ParticularSolution[l_Integer, m_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]]/;AllTrue[MemberQ[orbit["Type"],#]&/@{"Equatorial","Circular"},#==True&]:=
+\[Kappa]ParticularSolution[l, m, 0, 0, orbit, opts]
+
+\[Kappa]ParticularSolution[l_Integer, m_Integer, n_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]]/;AllTrue[MemberQ[orbit["Type"],#]&/@{"Equatorial","Eccentric"},#==True&]:=
+\[Kappa]ParticularSolution[l, m, n, 0, orbit, opts]
+
+\[Kappa]ParticularSolution[l_Integer, m_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]]/;AllTrue[MemberQ[orbit["Type"],#]&/@{"Inclined","Circular"},#==True&]:=
+\[Kappa]ParticularSolution[l, m, 0, k, orbit, opts]
+
+
+(* ::Subsection::Closed:: *)
+(*Accessing attributes*)
+
+
+KappaParticularMode[assoc_Association][key_String]/;KeyExistsQ[assoc, key]:= assoc[key];
+
+Keys[m_KappaParticularMode] ^:= Keys[m[[1]]];
+
+
+(* ::Subsection::Closed:: *)
+(*Numerical Evaluation*)
+
+
+kappaReplacementRule = Derivative[n_][\[Kappa]][r]:>D[(KroneckerDelta[l,j]r^2+a^2 \[Gamma])/(2 \[CapitalDelta][r,a]),{r,n-2}]
+hReplacementRule
+
+
+KappaParticularMode[assoc_Association]["Up"][r:(_?NumericQ|{_?NumericQ..})] := assoc["RadialFunctions"]["Up"][r];
+KappaParticularMode[assoc_Association]["In"][r:(_?NumericQ|{_?NumericQ..})] := assoc["RadialFunctions"]["In"][r];
+
+Derivative[n_][KappaParticularMode[assoc_Association]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["RadialFunctionDerivatives"]["Up"][r];
+Derivative[n_][KappaParticularMode[assoc_Association]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["RadialFunctionDerivatives"]["In"][r];
+
+Derivative[n_][KappaParticularMode[assoc_Association]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 := 
+Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],\[Kappa]r =assoc["RadialFunctions"]["Up"][r],d\[Kappa]r =assoc["RadialFunctionDerivatives"]["Up"][r],hr =assoc["h"]["Up"][r],dhr =assoc["dh"]["Up"][r],\[Kappa],\[Kappa]n,h,r0},
+
+\[Kappa]n = Derivative[n][\[Kappa]][r0]//.{Derivative[i_][\[Kappa]][r0]/;i>=2 :> D[(KroneckerDelta[l,j]r0^2+a^2 \[Gamma])/(2 (r0^2-2 r0 +a^2)) h[r0]-(2(r0-1))/(r0^2-2 r0 +a^2) \[Kappa]'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])\[Kappa][r0],{r0,i-2}],Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]} ;
+\[Kappa]n/.{\[Kappa][r0]->\[Kappa]r,\[Kappa]'[r0]->d\[Kappa]r,h[r0]->hr,h'[r0]->dhr,r0->r}
+];
+Derivative[n_][KappaParticularMode[assoc_Association]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 :=
+Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],\[Kappa]r =assoc["RadialFunctions"]["In"][r],d\[Kappa]r =assoc["RadialFunctionDerivatives"]["In"][r],hr =assoc["h"]["In"][r],dhr =assoc["dh"]["In"][r],\[Kappa],\[Kappa]n,h,r0},
+
+\[Kappa]n = Derivative[n][\[Kappa]][r0]//.{Derivative[i_][\[Kappa]][r0]/;i>=2 :> D[(KroneckerDelta[l,j]r0^2+a^2 \[Gamma])/(2 (r0^2-2 r0 +a^2)) h[r0]-(2(r0-1))/(r0^2-2 r0 +a^2) \[Kappa]'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])\[Kappa][r0],{r0,i-2}],Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]} ;
+\[Kappa]n/.{\[Kappa][r0]->\[Kappa]r,\[Kappa]'[r0]->d\[Kappa]r,h[r0]->hr,h'[r0]->dhr,r0->r}
+];
+
+
+(*Source rules*)
+KappaParticularMode[assoc_Association]["h"]["Up"][r:(_?NumericQ|{_?NumericQ..})] := assoc["h"]["Up"][r];
+KappaParticularMode[assoc_Association]["h"]["In"][r:(_?NumericQ|{_?NumericQ..})] := assoc["h"]["In"][r];
+
+Derivative[n_][KappaParticularMode[assoc_Association]["h"]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["dh"]["Up"][r];
+Derivative[n_][KappaParticularMode[assoc_Association]["h"]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["dh"]["In"][r];
+
+Derivative[n_][KappaParticularMode[assoc_Association]["h"]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 :=
+Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],hr =assoc["h"]["Up"][r],dhr =assoc["dh"]["Up"][r],hn,h,r0},
+
+hn = Derivative[n][h][r0]//.{Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]} ;
+hn/.{h[r0]->hr,h'[r0]->dhr,r0->r}
+];
+Derivative[n_][KappaParticularMode[assoc_Association]["h"]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 :=
+Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],hr =assoc["h"]["In"][r],dhr =assoc["dh"]["In"][r],hn,h,r0},
+
+hn = Derivative[n][h][r0]//.{Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]} ;
+hn/.{h[r0]->hr,h'[r0]->dhr,r0->r}
+];
+
+
+(* ::Section::Closed:: *)
+(*(* Everything below here is redundant *) \[Kappa]Mode*)
+
+
+(* ::Subsection::Closed:: *)
+(*Output format*)
+
+
+KappaMode /:
+ MakeBoxes[tm:KappaMode[assoc_], form:(StandardForm|TraditionalForm)] :=
+ Module[{summary, extended},
+  summary = {Row[{BoxForm`SummaryItem[{"s: ", assoc["s"]}], "  ",
+                  BoxForm`SummaryItem[{"l: ", assoc["l"]}], "  ",
+                  BoxForm`SummaryItem[{"j: ", assoc["j"]}], "  ",
+                  BoxForm`SummaryItem[{"m: ", assoc["m"]}], "  ",
+                  BoxForm`SummaryItem[{"a: ", assoc["a"]}], "  ",
+                  BoxForm`SummaryItem[{"\[Omega]: ", assoc["\[Omega]"]}]}],
+             BoxForm`SummaryItem[{"Type: ", First[assoc["Type"]]}]};
+  extended = {BoxForm`SummaryItem[{"n: ", assoc["n"]}],
+              BoxForm`SummaryItem[{"k: ", assoc["k"]}],
+              BoxForm`SummaryItem[{"Eigenvalue: ", assoc["Eigenvalue"]}],
+              BoxForm`SummaryItem[{"Type details: ", Column[Rest[assoc["Type"]]]}]};
+  BoxForm`ArrangeSummaryBox[
+    KappaMode,
+    tm,
+    None,
+    summary,
+    extended,
+    form
+  ]
+];
+
+
+(* ::Subsection::Closed:: *)
+(*Accessing attributes*)
+
+
+KappaMode[assoc_Association][key_String]/;KeyExistsQ[assoc, key]:= assoc[key];
+
+
+(* ::Subsection::Closed:: *)
+(*Numerical Evaluation*)
+
+
+(*toDo:*)
+Derivative[n_][KappaMode[assoc_Association]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 := 
+Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],\[Kappa]r =assoc["RadialFunctions"]["Up"][r],d\[Kappa]r =assoc["RadialFunctionDerivatives"]["Up"][r],hr =assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalI]"][r],dhr =assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalI]"]'[r],\[Kappa],\[Kappa]n,h,r0},
+
+\[Kappa]n = Derivative[n][\[Kappa]][r0]//.{Derivative[i_][\[Kappa]][r0]/;i>=2 :> D[(KroneckerDelta[l,j]r0^2+a^2 \[Gamma])/(2 (r0^2-2 r0 +a^2)) h[r0]-(2(r0-1))/(r0^2-2 r0 +a^2) \[Kappa]'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])\[Kappa][r0],{r0,i-2}],Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]};
+\[Kappa]n/.{\[Kappa][r0]->\[Kappa]r,\[Kappa]'[r0]->d\[Kappa]r,h[r0]->hr,h'[r0]->dhr,r0->r}
+];
+Derivative[n_][KappaMode[assoc_Association]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 :=
+Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],\[Kappa]r =assoc["RadialFunctions"]["In"][r],d\[Kappa]r =assoc["RadialFunctionDerivatives"]["In"][r],hr =assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalH]"][r],dhr =assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalH]"]'[r],\[Kappa],\[Kappa]n,h,r0},
+
+\[Kappa]n = Derivative[n][\[Kappa]][r0]//.{Derivative[i_][\[Kappa]][r0]/;i>=2 :> D[(KroneckerDelta[l,j]r0^2+a^2 \[Gamma])/(2 (r0^2-2 r0 +a^2)) h[r0]-(2(r0-1))/(r0^2-2 r0 +a^2) \[Kappa]'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])\[Kappa][r0],{r0,i-2}],Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]} ;
+\[Kappa]n/.{\[Kappa][r0]->\[Kappa]r,\[Kappa]'[r0]->d\[Kappa]r,h[r0]->hr,h'[r0]->dhr,r0->r}
+];
+
+
+(*Kappa itself*)
+KappaMode[assoc_Association]["Up"][r:(_?NumericQ|{_?NumericQ..})] := assoc["RadialFunctions"]["Up"][r];
+KappaMode[assoc_Association]["In"][r:(_?NumericQ|{_?NumericQ..})] := assoc["RadialFunctions"]["In"][r];
+
+Derivative[n_][KappaMode[assoc_Association]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["RadialFunctionDerivatives"]["Up"][r];
+Derivative[n_][KappaMode[assoc_Association]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["RadialFunctionDerivatives"]["In"][r];
+(*Redundant*)
+(*Derivative[n_][KappaMode[assoc_Association]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n==2 :=1/((-2+r) r+assoc["a"]^2) (-2 (-1+r) assoc["RadialFunctionDerivatives"]["Up"][r]-(-assoc["Eigenvalue"]+(assoc["a"] assoc["m"]-(r^2+assoc["a"]^2) assoc["\[Omega]"])^2/((-2+r) r+assoc["a"]^2)) assoc["RadialFunctions"]["Up"][r]+1/2 (KroneckerDelta[assoc["l"],assoc["j"]]r^2+assoc["a"]^2 assoc["\[Gamma]"]) assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalI]"][r]);
+Derivative[n_][KappaMode[assoc_Association]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n==2 :=1/((-2+r) r+assoc["a"]^2) (-2 (-1+r) assoc["RadialFunctionDerivatives"]["In"][r]-(-assoc["Eigenvalue"]+(assoc["a"] assoc["m"]-(r^2+assoc["a"]^2) assoc["\[Omega]"])^2/((-2+r) r+assoc["a"]^2)) assoc["RadialFunctions"]["In"][r]+1/2 (KroneckerDelta[assoc["l"],assoc["j"]]r^2+assoc["a"]^2 assoc["\[Gamma]"]) assoc["SourceFunctions"]["ExtendedHomogeneous"->"\[ScriptCapitalH]"][r]);*)
+
+
+(* ::Section::Closed:: *)
+(*\[Kappa]PointParticleMode*)
+
+
+SyntaxInformation[\[Kappa]PointParticleMode] =
+ {"ArgumentsPattern" -> {_, _, _, _., _., _, OptionsPattern[]}};
+
+
+Options[\[Kappa]PointParticleMode] = {"Domain" -> Automatic,"BoundaryLocations"->Automatic,"hlMode"->Automatic, "hjMode"->Automatic,"nLimits"->Automatic,"Method"->Automatic};
+
+(*hlMode and hjMode should both be associations*)
+
+
+\[Kappa]PointParticleMode[ l_Integer, j_Integer, m_Integer, nPlaceHolder_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]]:=
+Module[{},
+If[
+MemberQ[orbit["Type"],"Bound"]&&MemberQ[orbit["Type"],"Circular"]&&MemberQ[orbit["Type"],"Equatorial"],
+Return[\[Kappa]PointParticleModeCircular[l,j,m,orbit,opts]]
+]; 
+
+If[
+MemberQ[orbit["Type"],"Bound"]&&MemberQ[orbit["Type"],"Eccentric"]&&MemberQ[orbit["Type"],"Equatorial"],
+Return[\[Kappa]PointParticleModeEccentric[l,j,m,orbit,opts]]
+];
+ 
+If[
+MemberQ[orbit["Type"],"Bound"]&&MemberQ[orbit["Type"],"Circular"]&&MemberQ[orbit["Type"],"Inclined"],
+Return[\[Kappa]PointParticleModeSpherical[l,j,m,k,orbit,opts]]
+];
+
+If[
+MemberQ[orbit["Type"],"Bound"]&&MemberQ[orbit["Type"],"Eccentric"]&&MemberQ[orbit["Type"],"Inclined"],
+Return[\[Kappa]PointParticleModeGeneric[l,j,m,k,orbit,opts]]
+];    
+]
+
+
+(* ::Subsection:: *)
+(*Special cases*)
+
+
 (* ::Section::Closed:: *)
 (*Circular*)
 
 
-SyntaxInformation[\[Kappa]PointParticleModeCircular] =
+(*SyntaxInformation[\[Kappa]PointParticleModeCircular] =
  {"ArgumentsPattern" -> { _, _, _, _, OptionsPattern[]}};
  
 Options[\[Kappa]PointParticleModeCircular] = {"Domain" -> Automatic,"BoundaryLocations"->Automatic,"hlMode"->Automatic, "hjMode"->Automatic,"Method"->Automatic};
@@ -727,7 +1281,7 @@ Options[\[Kappa]PointParticleModeCircular] = {"Domain" -> Automatic,"BoundaryLoc
 SyntaxInformation[\[Kappa]PointParticleModeCircularTest] =
  {"ArgumentsPattern" -> { _, _, _, _, OptionsPattern[]}};
  
-Options[\[Kappa]PointParticleModeCircularTest] = {"Domain" -> Automatic,"BoundaryLocations"->Automatic,"hlMode"->Automatic, "hjMode"->Automatic};*)
+Options[\[Kappa]PointParticleModeCircularTest] = {"Domain" -> Automatic,"BoundaryLocations"->Automatic,"hlMode"->Automatic, "hjMode"->Automatic};*)*)
 
 
 (* ::Subsubsection::Closed:: *)
@@ -1024,7 +1578,7 @@ If[debug,Print["Starting"]];
 (*Newer Version based off eccentric (Does any l, j values)*)
 
 
-\[Kappa]PointParticleModeCircular[ l_Integer, j_Integer, m_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;(AllTrue[orbit["Frequencies"], InexactNumberQ]):=
+(*\[Kappa]PointParticleModeCircular[ l_Integer, j_Integer, m_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;(AllTrue[orbit["Frequencies"], InexactNumberQ]):=
  Module[{assoc, Domain, Prec,S, \[Omega],\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta], \[Lambda],\[Lambda]l, bl,bj, rMin, rMax, a, p, e, x,s=0,\[Gamma],hl,hj,
  rp,rm,\[CapitalOmega]p,Num\[ScriptCapitalH]Terms=5,Num\[ScriptCapitalI]Terms=5,r\[ScriptCapitalH],r\[ScriptCapitalI],ch,dh,c\[Kappa]2,d\[Kappa]2,c\[Kappa]0,d\[Kappa]0,\[Beta]in,\[Beta]up,d\[Beta]in,d\[Beta]up,\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
  \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,P,Q,PUp,PIn,dPUp,dPIn,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH],hIn,hUp, ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,BLs,numterms,Coeffs,UpCoeffs,InCoeffs,
@@ -1229,24 +1783,24 @@ If[debug,Print["Starting"]];
  \[Kappa]0Up,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH],hIn,hUp, ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,BLs,numterms,Coeffs,
  \[Lambda]i,t0,r0,\[Theta]0,\[Phi]0,ti,ri,\[Theta]i,\[Phi]i,\[CapitalDelta]\[Kappa],\[CapitalDelta]d\[Kappa],HUp,HIn,dHUp,dHIn,BigH,Big\[CapitalDelta]\[Kappa],\[Rho]];
   assoc
-  ]
+  ]*)
 
 
 (* ::Section::Closed:: *)
 (*Spherical*)
 
 
-SyntaxInformation[\[Kappa]PointParticleModeSpherical] =
+(*SyntaxInformation[\[Kappa]PointParticleModeSpherical] =
  {"ArgumentsPattern" -> { _, _, _, _, _, OptionsPattern[]}};
  
-Options[\[Kappa]PointParticleModeSpherical] = {"Domain" -> Automatic,"BoundaryLocations"->Automatic,"hlMode"->Automatic, "hjMode"->Automatic,"Method"->Automatic};
+Options[\[Kappa]PointParticleModeSpherical] = {"Domain" -> Automatic,"BoundaryLocations"->Automatic,"hlMode"->Automatic, "hjMode"->Automatic,"Method"->Automatic};*)
 
 
 (* ::Subsubsection::Closed:: *)
 (*Newer Version based off eccentric (Does any l, j values)*)
 
 
-\[Kappa]PointParticleModeSpherical[ l_Integer, j_Integer, m_Integer,k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;(AllTrue[orbit["Frequencies"], InexactNumberQ]):=
+(*\[Kappa]PointParticleModeSpherical[ l_Integer, j_Integer, m_Integer,k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;(AllTrue[orbit["Frequencies"], InexactNumberQ]):=
  Module[{assoc, Domain, Prec,S, \[Omega],\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta], \[Lambda],\[Lambda]l, bl,bj, rMin, rMax, a, p, e, x,s=0,\[Gamma],hl,hj,
  rp,rm,\[CapitalOmega]p,Num\[ScriptCapitalH]Terms=5,Num\[ScriptCapitalI]Terms=5,r\[ScriptCapitalH],r\[ScriptCapitalI],ch,dh,c\[Kappa]2,d\[Kappa]2,c\[Kappa]0,d\[Kappa]0,\[Beta]in,\[Beta]up,d\[Beta]in,d\[Beta]up,\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
  \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,P,Q,PUp,PIn,dPUp,dPIn,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH],hIn,hUp, ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,BLs,numterms,Coeffs,UpCoeffs,InCoeffs,
@@ -1451,20 +2005,20 @@ Options[\[Kappa]PointParticleModeSpherical] = {"Domain" -> Automatic,"BoundaryLo
  \[Kappa]0Up,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH],hIn,hUp, ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,BLs,numterms,Coeffs,
  \[Lambda]i,t0,r0,\[Theta]0,\[Phi]0,ti,ri,\[Theta]i,\[Phi]i,\[CapitalDelta]\[Kappa],\[CapitalDelta]d\[Kappa],HUp,HIn,dHUp,dHIn,BigH,Big\[CapitalDelta]\[Kappa],\[Rho]];
   assoc
-  ]
+  ]*)
 
 
 (* ::Section::Closed:: *)
 (*Eccentric*)
 
 
-SyntaxInformation[\[Kappa]PointParticleModeEccentric] =
+(*SyntaxInformation[\[Kappa]PointParticleModeEccentric] =
  {"ArgumentsPattern" -> { _, _, _,  _, OptionsPattern[]}};
  
-Options[\[Kappa]PointParticleModeEccentric] = {"Domain" -> Automatic,"BoundaryLocations"->Automatic,"hlMode"->Automatic, "hjMode"->Automatic,"nLimits"->Automatic,"Method"->Automatic};
+Options[\[Kappa]PointParticleModeEccentric] = {"Domain" -> Automatic,"BoundaryLocations"->Automatic,"hlMode"->Automatic, "hjMode"->Automatic,"nLimits"->Automatic,"Method"->Automatic};*)
 
 
-\[Kappa]PointParticleModeEccentric[ l_Integer, j_Integer, m_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;(AllTrue[orbit["Frequencies"], InexactNumberQ]):=
+(*\[Kappa]PointParticleModeEccentric[ l_Integer, j_Integer, m_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;(AllTrue[orbit["Frequencies"], InexactNumberQ]):=
  Module[{assoc, Domain, Prec,S, \[Omega],\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta], \[Lambda],\[Lambda]l, bl,bj, rMin, rMax, a, p, e, x,s=0,\[Gamma],hl,hj,
  rp,rm,\[CapitalOmega]p,Num\[ScriptCapitalH]Terms=5,Num\[ScriptCapitalI]Terms=5,r\[ScriptCapitalH],r\[ScriptCapitalI],ch,dh,c\[Kappa]2,d\[Kappa]2,c\[Kappa]0,d\[Kappa]0,\[Beta]in,\[Beta]up,d\[Beta]in,d\[Beta]up,\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
  \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH],hIn,hUp, ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,BLs,numterms,Coeffs,UpCoeffs,InCoeffs,
@@ -1683,7 +2237,7 @@ Options[\[Kappa]PointParticleModeEccentric] = {"Domain" -> Automatic,"BoundaryLo
  \[Kappa]0Up,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH],hIn,hUp, ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,BLs,numterms,Coeffs,
  \[Lambda]i,N0,t0,r0,\[Theta]0,\[Phi]0,ti,ri,\[Theta]i,\[Phi]i,\[CapitalDelta]\[Kappa],\[CapitalDelta]d\[Kappa],HUp,HIn,dHUp,dHIn,BigH,Big\[CapitalDelta]\[Kappa],\[Rho]];*)
   assoc
-  ]
+  ]*)
 
 
 (* ::Section::Closed:: *)
@@ -1928,427 +2482,6 @@ Options[\[Kappa]PointParticleModeGeneric] = {"Domain" -> Automatic,"BoundaryLoca
  \[Lambda]i,N0,t0,r0,\[Theta]0,\[Phi]0,ti,ri,\[Theta]i,\[Phi]i,\[CapitalDelta]\[Kappa],\[CapitalDelta]d\[Kappa],HUp,HIn,dHUp,dHIn,BigH,Big\[CapitalDelta]\[Kappa],\[Rho]];*)
   assoc
   ]
-
-
-(* ::Section:: *)
-(*Particular Solutions*)
-
-
-SyntaxInformation[\[Kappa]ParticularSolution] =
- {"ArgumentsPattern" -> {_, _, _, _, OptionsPattern[]}};
- 
-(*Options[\[Kappa]ParticularSolution] = {"Domain" -> Automatic,"BoundaryLocations"->Automatic,"hlMode"->Automatic,Method->Automatic,"Amplitudes"->Automatic,"SphericalTerms"->Automatic};*)
-Options[\[Kappa]ParticularSolution] = {"Domain" -> Automatic,"SphericalTerms"->Automatic,"Debug"->False};
-
-
-(* ::Subsection:: *)
-(*Integration (OLD)*)
-
-
-(*\[Kappa]ParticularSolution[ l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;(AllTrue[orbit["Frequencies"], InexactNumberQ]):=
- Module[{assoc, Domain, Prec,S, \[Omega],\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta], \[Lambda],\[Lambda]l, bl,bj, rMin, rMax, a, p, e, x,s=0,\[Gamma],hl,hj,
- rp,rm,\[CapitalOmega]p,Num\[ScriptCapitalH]Terms=5,Num\[ScriptCapitalI]Terms=5,r\[ScriptCapitalH],r\[ScriptCapitalI],ch,dh,c\[Kappa]2,d\[Kappa]2,c\[Kappa]0,d\[Kappa]0,\[Beta]in,\[Beta]up,d\[Beta]in,d\[Beta]up,\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
- \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH], ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,BLs,numterms,Coeffs,UpCoeffs,InCoeffs,
- nMin,nMax,\[Lambda]i,N0,t0,r0,\[Theta]0,\[Phi]0,ti,ri,\[Theta]i,\[Phi]i,\[CapitalDelta]\[Kappa],\[CapitalDelta]d\[Kappa],HUp,HIn,dHUp,dHIn,BigH,Big\[CapitalDelta]\[Kappa],\[Rho],\[Alpha],P,Q,PUp,PIn,dPUp,dPIn,QUp,QIn,dQUp,dQIn,hIn,hUp,dhIn,dhUp,Amplitudes,TRIn,TRUp,ZI,ZH},
-  
-    
-  {a, p, e, x} = orbit /@ {"a", "p", "e", "Inclination"};
-  Prec = Precision[p];  
-  {\[CapitalUpsilon]t,\[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta], \[CapitalUpsilon]\[Phi]} = {"\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(t\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(r\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(\[Theta]\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(\[Phi]\)]\)"}/.orbit["Frequencies"];
-  {\[CapitalOmega]r, \[CapitalOmega]\[Theta], \[CapitalOmega]\[Phi]} = (1/\[CapitalUpsilon]t){\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi]};
-  {t0,r0,\[Theta]0,\[Phi]0} = orbit["Trajectory"];
-  
-  rp = 1+Sqrt[1-a^2];
-  rm = 1-Sqrt[1-a^2];
-  {rMin,rMax} = {p/(1+e), p/(1-e)};
-  \[Omega] = m \[CapitalOmega]\[Phi] + n \[CapitalOmega]r + k \[CapitalOmega]\[Theta];
-  \[CapitalOmega]p = \[Omega] - (a m)/(2 rp);
-  
-  BLs = OptionValue["BoundaryLocations"];
-  Domain = OptionValue["Domain"];
-  
-  {r\[ScriptCapitalH],r\[ScriptCapitalI]} =  If[MatchQ[BLs,{x_/;NumericQ[x],y_/;NumericQ[y]}],BLs,SetPrecision[{rp+10^-6,40},Prec]];
-  Domain = If[MatchQ[Domain,{x_/;NumericQ[x],y_/;NumericQ[y]}],Domain,{r\[ScriptCapitalH],r\[ScriptCapitalI]}];
-  
-  If[
-  MatchQ[OptionValue["hlMode"], TeukolskyMode[_]],
-  hl=OptionValue["hlMode"];S = hl["AngularFunction"];
-  ,
-  S = SpinWeightedSpheroidalHarmonicS[0,l,m,a \[Omega],Method->{"SphericalExpansion","NumTerms"->If[IntegerQ[OptionValue["SphericalTerms"]],OptionValue["SphericalTerms"],Automatic]}]
-  (*Message[\[Kappa]PointParticleMode::hModes,l];Return[$Failed];*)
-  ];
-  
-  Amplitudes= If[MatchQ[OptionValue["Amplitudes"],<|"\[ScriptCapitalI]"->_,"\[ScriptCapitalH]"->_|>],OptionValue["Amplitudes"],<|"\[ScriptCapitalI]"->1,"\[ScriptCapitalH]"->1|>];   
-  
-  
-  \[Lambda] = S["Eigenvalue"]; (*These will always be the \[Lambda]j's*)
-  If[a==0,
-  \[Gamma]= (*2\[Pi]*) SphericalCoupling[l,l,m];
-  ,
-  \[Gamma] = GammaCoupling[S,S];
-  ];
-    
-  If[ToString[OptionValue["Method"]]=="BoyeurLindquist",
-  (*Set BCs*)
-  {\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],h\[ScriptCapitalI],dh\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],h\[ScriptCapitalH],dh\[ScriptCapitalH]} = {"\[Kappa]2\[ScriptCapitalI]","d\[Kappa]2\[ScriptCapitalI]","\[Kappa]0\[ScriptCapitalI]","d\[Kappa]0\[ScriptCapitalI]","h\[ScriptCapitalI]","dh\[ScriptCapitalI]","\[Kappa]2\[ScriptCapitalH]","d\[Kappa]2\[ScriptCapitalH]","\[Kappa]0\[ScriptCapitalH]","d\[Kappa]0\[ScriptCapitalH]","h\[ScriptCapitalH]","dh\[ScriptCapitalH]"}/.If[MatchQ[OptionValue["hlMode"], TeukolskyMode[_]],KappaBCs[hl,{r\[ScriptCapitalH],r\[ScriptCapitalI]/Abs[\[Omega]]}],KappaBCsPade[m,a,\[Omega],\[Lambda],Amplitudes,{r\[ScriptCapitalH],r\[ScriptCapitalI] (l+1/2)/Abs[\[Omega]]}]];
-   
-  (*Define ODEs to Solve*)
-  
-  ODESystem\[ScriptCapitalH] = 
-  SetPrecision[
-  {
-  ((-2+2 r) \[Kappa]'[r]+ (a^2-2 r+r^2)\[Kappa]''[r]+(((r^2+a^2)\[Omega]-m a)^2/(r^2-2r+a^2)-\[Lambda])\[Kappa][r])==(1/2)(r^2+a^2 \[Gamma]) h0[r],
-  ((-2+2 r) h0'[r]+ (a^2-2 r+r^2)h0''[r]+(((r^2+a^2)\[Omega]-m a)^2/(r^2-2r+a^2)-\[Lambda])h0[r])==0,
-  \[Kappa][r\[ScriptCapitalH]]==\[Kappa]2\[ScriptCapitalH]+a^2 \[Gamma] \[Kappa]0\[ScriptCapitalH],
-  \[Kappa]'[r\[ScriptCapitalH]]==d\[Kappa]2\[ScriptCapitalH] + a^2 \[Gamma] d\[Kappa]0\[ScriptCapitalH],
-  h0[r\[ScriptCapitalH]] == h\[ScriptCapitalH],
-  h0'[r\[ScriptCapitalH]]== dh\[ScriptCapitalH]
-  }
-  ,
-  Precision[p]];
-  ODESystem\[ScriptCapitalI] = 
-  SetPrecision[
-  {
-  ((-2+2 r) \[Kappa]'[r]+ (a^2-2 r+r^2)\[Kappa]''[r]+(((r^2+a^2)\[Omega]-m a)^2/(r^2-2r+a^2)-\[Lambda])\[Kappa][r])==(1/2)(r^2+a^2 \[Gamma]) h0[r],
-  ((-2+2 r) h0'[r]+ (a^2-2 r+r^2)h0''[r]+(((r^2+a^2)\[Omega]-m a)^2/(r^2-2r+a^2)-\[Lambda])h0[r])==0,
-  \[Kappa][Abs[r\[ScriptCapitalI]/\[Omega]]]==\[Kappa]2\[ScriptCapitalI]+a^2 \[Gamma] \[Kappa]0\[ScriptCapitalI],
-  \[Kappa]'[Abs[r\[ScriptCapitalI]/\[Omega]]]==d\[Kappa]2\[ScriptCapitalI]+  a^2 \[Gamma] d\[Kappa]0\[ScriptCapitalI],
-  h0[Abs[r\[ScriptCapitalI]/\[Omega]]] == h\[ScriptCapitalI],
-  h0'[Abs[r\[ScriptCapitalI]/\[Omega]]]== dh\[ScriptCapitalI]
-  }
-  ,
-  Precision[p]];
-  
-  {\[Kappa]In,d\[Kappa]In} ={\[Kappa],\[Kappa]'}/. NDSolve[
-  ODESystem\[ScriptCapitalH],{\[Kappa],\[Kappa]'},{r,Domain[[1]],Domain[[2]]},
-  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity(*,Method->"StiffnessSwitching"*)][[1]];
-  
-  {\[Kappa]Up,d\[Kappa]Up} = {\[Kappa],\[Kappa]'}/. NDSolve[
-  ODESystem\[ScriptCapitalI],{\[Kappa],\[Kappa]'},{r,Domain[[1]],Domain[[2]]},
-  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity(*,Method->"StiffnessSwitching"*)][[1]];
-  
-  ,
- 
-  (*Hyperboloidal coords*)
-  
-  {\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],h\[ScriptCapitalI],dh\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],h\[ScriptCapitalH],dh\[ScriptCapitalH]} = {"\[Kappa]2\[ScriptCapitalI]","d\[Kappa]2\[ScriptCapitalI]","\[Kappa]0\[ScriptCapitalI]","d\[Kappa]0\[ScriptCapitalI]","h\[ScriptCapitalI]","dh\[ScriptCapitalI]","\[Kappa]2\[ScriptCapitalH]","d\[Kappa]2\[ScriptCapitalH]","\[Kappa]0\[ScriptCapitalH]","d\[Kappa]0\[ScriptCapitalH]","h\[ScriptCapitalH]","dh\[ScriptCapitalH]"}/. If[MatchQ[OptionValue["hlMode"], TeukolskyMode[_]],KappaBCs[hl,{r\[ScriptCapitalH],r\[ScriptCapitalI]/Abs[\[Omega]]}],KappaBCsPade[m,a,\[Omega],\[Lambda],Amplitudes,{r\[ScriptCapitalH],r\[ScriptCapitalI] (l+1/2)/Abs[\[Omega]]}]];
-  
-  (*Define ODEs to Solve*)
-  ODESystem\[ScriptCapitalH] =
-  SetPrecision[
-  {-(((a^2+(-2+r) r) Q[r] (r^2+a^2 \[Gamma]))/(2 r^4))+((a^2+(-2+r) r)^2 (a^2+2 (-1+Sqrt[1-a^2])-r (-2+2 Sqrt[1-a^2]+r)) (P[r] (-((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda])))+2 a r (-I a^3-I a (-2+r) r) \[Omega])+r (a^2+(-2+r) r) (-2 I (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][P][r]-r (a^2+(-2+r) r) Derivative[2][P][r])))/((1+Sqrt[1-a^2]-r)^2 r^6 (-1+Sqrt[1-a^2]+r)^4)==0,1/r^6 Q[r] ((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (I a^3+I a (-2+r) r) \[Omega])+(2 I (a^2+(-2+r) r) (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][Q][r])/r^5+((a^2+(-2+r) r)^2 Derivative[2][Q][r])/r^4==0,P[r\[ScriptCapitalH]]==E^(-I m \[Phi]Reg[r\[ScriptCapitalH],a]+I rs[r\[ScriptCapitalH],a] \[Omega]) r\[ScriptCapitalH] (\[Kappa]2\[ScriptCapitalH]+a^2 \[Kappa]0\[ScriptCapitalH] \[Gamma]),Derivative[1][P][r\[ScriptCapitalH]]==1/(a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) E^(I (-m \[Phi]Reg[r\[ScriptCapitalH],a]+rs[r\[ScriptCapitalH],a] \[Omega])) (r\[ScriptCapitalH] (a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) (d\[Kappa]2\[ScriptCapitalH]+a^2 d\[Kappa]0\[ScriptCapitalH] \[Gamma])+(\[Kappa]2\[ScriptCapitalH]+a^2 \[Kappa]0\[ScriptCapitalH] \[Gamma]) (-I a m r\[ScriptCapitalH]+a^2 (1+I r\[ScriptCapitalH] \[Omega])+r\[ScriptCapitalH] (-2+r\[ScriptCapitalH]+I r\[ScriptCapitalH]^2 \[Omega]))),Q[r\[ScriptCapitalH]]==E^(-I m \[Phi]Reg[r\[ScriptCapitalH],a]+I rs[r\[ScriptCapitalH],a] \[Omega]) h\[ScriptCapitalH] r\[ScriptCapitalH],Derivative[1][Q][r\[ScriptCapitalH]]==1/(a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) E^(I (-m \[Phi]Reg[r\[ScriptCapitalH],a]+rs[r\[ScriptCapitalH],a] \[Omega])) (dh\[ScriptCapitalH] r\[ScriptCapitalH] (a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH])+h\[ScriptCapitalH] (-I a m r\[ScriptCapitalH]+a^2 (1+I r\[ScriptCapitalH] \[Omega])+r\[ScriptCapitalH] (-2+r\[ScriptCapitalH]+I r\[ScriptCapitalH]^2 \[Omega])))}
-  ,
-  Precision[p]];
-  ODESystem\[ScriptCapitalI] = 
-  SetPrecision[
- {-(((a^2+(-2+r) r) Q[r] (r^2+a^2 \[Gamma]))/(2 r^4))+1/((1+Sqrt[1-a^2]-r)^2 r^6 (-1+Sqrt[1-a^2]+r)^4) (a^2+(-2+r) r)^2 (a^2+2 (-1+Sqrt[1-a^2])-r (-2+2 Sqrt[1-a^2]+r)) (P[r] (-((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda])))+2 a r (I a^3+2 a^2 m r+I a (-2+r) r+2 m r^3) \[Omega])+r (a^2+(-2+r) r) (-2 I (I a^2-I r+a m r+r (a^2+r^2) \[Omega]) Derivative[1][P][r]-r (a^2+(-2+r) r) Derivative[2][P][r]))==0,(Q[r] ((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (-I a^3-2 a^2 m r-I a (-2+r) r-2 m r^3) \[Omega]))/r^6+(2 I (a^2+(-2+r) r) (I a^2-I r+a m r+r (a^2+r^2) \[Omega]) Derivative[1][Q][r])/r^5+((a^2+(-2+r) r)^2 Derivative[2][Q][r])/r^4==0,P[r\[ScriptCapitalI]/Abs[\[Omega]]]==(E^(-I m \[Phi]Reg[r\[ScriptCapitalI]/Abs[\[Omega]],a]-I rs[r\[ScriptCapitalI]/Abs[\[Omega]],a] \[Omega]) r\[ScriptCapitalI] (\[Kappa]2\[ScriptCapitalI]+a^2 \[Kappa]0\[ScriptCapitalI] \[Gamma]))/Abs[\[Omega]],Derivative[1][P][r\[ScriptCapitalI]/Abs[\[Omega]]]==(E^(-I (m \[Phi]Reg[r\[ScriptCapitalI]/Abs[\[Omega]],a]+rs[r\[ScriptCapitalI]/Abs[\[Omega]],a] \[Omega])) ((r\[ScriptCapitalI] (a^2+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]))/Abs[\[Omega]]) (d\[Kappa]2\[ScriptCapitalI]+a^2 d\[Kappa]0\[ScriptCapitalI] \[Gamma]))/Abs[\[Omega]]+(\[Kappa]2\[ScriptCapitalI]+a^2 \[Kappa]0\[ScriptCapitalI] \[Gamma]) (-((I a m r\[ScriptCapitalI])/Abs[\[Omega]])+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]-(I r\[ScriptCapitalI]^2 \[Omega])/Abs[\[Omega]]^2))/Abs[\[Omega]]+a^2 (1-(I r\[ScriptCapitalI] \[Omega])/Abs[\[Omega]]))))/(a^2+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]))/Abs[\[Omega]]),Q[r\[ScriptCapitalI]/Abs[\[Omega]]]==(E^(-I m \[Phi]Reg[r\[ScriptCapitalI]/Abs[\[Omega]],a]-I rs[r\[ScriptCapitalI]/Abs[\[Omega]],a] \[Omega]) h\[ScriptCapitalI] r\[ScriptCapitalI])/Abs[\[Omega]],Derivative[1][Q][r\[ScriptCapitalI]/Abs[\[Omega]]]==(E^(-I (m \[Phi]Reg[r\[ScriptCapitalI]/Abs[\[Omega]],a]+rs[r\[ScriptCapitalI]/Abs[\[Omega]],a] \[Omega])) ((dh\[ScriptCapitalI] r\[ScriptCapitalI] (a^2+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]))/Abs[\[Omega]]))/Abs[\[Omega]]+h\[ScriptCapitalI] (-((I a m r\[ScriptCapitalI])/Abs[\[Omega]])+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]-(I r\[ScriptCapitalI]^2 \[Omega])/Abs[\[Omega]]^2))/Abs[\[Omega]]+a^2 (1-(I r\[ScriptCapitalI] \[Omega])/Abs[\[Omega]]))))/(a^2+(r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]/Abs[\[Omega]]))/Abs[\[Omega]])}
-  ,
-  Precision[p]];
-  
-  
-  {PIn,dPIn,QIn,dQIn} ={P,P',Q,Q'}/. NDSolve[
-  ODESystem\[ScriptCapitalH],  {P,P',Q,Q'},{r,Domain[[1]],Domain[[2]]},
-  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching",InterpolationOrder->All,StartingStepSize->0.1,MaxStepSize->0.1 ][[1]];
-  
-  {PUp,dPUp,QUp,dQUp} = {P,P',Q,Q'}/. NDSolve[
-  ODESystem\[ScriptCapitalI],{P,P',Q,Q'},{r,Domain[[1]],Domain[[2]]},
-  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching",InterpolationOrder->All,StartingStepSize->0.1,MaxStepSize->0.1 ][[1]];
-  
-  \[Kappa]In =Function[{\[Rho]}, 1/\[Rho] E^( - I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PIn[\[Rho]]];
-  \[Kappa]Up =Function[{\[Rho]}, 1/\[Rho] E^( + I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PUp[\[Rho]]];
-  
-  d\[Kappa]In= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (-\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1-I \[Rho] \[Omega])+\[Rho] (2-\[Rho]-I \[Rho]^2 \[Omega])) PIn[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dPIn[\[Rho]])];
-  d\[Kappa]Up= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (+\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1+I \[Rho] \[Omega])+\[Rho] (2-\[Rho]+I \[Rho]^2 \[Omega])) PUp[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dPUp[\[Rho]])];
-  
-  hIn =Function[{\[Rho]}, 1/\[Rho] E^( - I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) QIn[\[Rho]]];
-  hUp =Function[{\[Rho]}, 1/\[Rho] E^( + I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) QUp[\[Rho]]];
-  
-  dhIn= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (-\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1-I \[Rho] \[Omega])+\[Rho] (2-\[Rho]-I \[Rho]^2 \[Omega])) QIn[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dQIn[\[Rho]])];
-  dhUp= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (+\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1+I \[Rho] \[Omega])+\[Rho] (2-\[Rho]+I \[Rho]^2 \[Omega])) QUp[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dQUp[\[Rho]])];  
-  ];
-  
-  TRUp = TeukolskyRadialFunction[s, l, m, a, \[Omega],
-     Association["s" -> s, "l" -> l, "m" -> m, "a" -> a, "\[Omega]" -> \[Omega], "Eigenvalue" -> \[Lambda],
-      "BoundaryConditions" -> "Up", "Domain" -> Domain,
-      "RadialFunction" -> hUp
-     ]
-    ];
-    
-  TRIn = TeukolskyRadialFunction[s, l, m, a, \[Omega],
-     Association["s" -> s, "l" -> l, "m" -> m, "a" -> a, "\[Omega]" -> \[Omega], "Eigenvalue" -> \[Lambda],
-      "BoundaryConditions" -> "In", "Domain" -> Domain,"Amplitudes"->TeukolskyRadial[s,l,m,a,\[Omega]]["In"]["Amplitudes"],
-      "RadialFunction" -> hIn
-     ]
-    ];  
-  {ZI,ZH} = 4{"\[ScriptCapitalI]","\[ScriptCapitalH]"}/. Teukolsky`ConvolveSource`Private`ConvolveSource[0,l,m,n,k,<|"In"->TRIn,"Up"->TRUp|>,S,orbit];
-  
-  assoc =   
-  KappaParticularMode[
-  <|
-  "Orbit"->orbit,
-  "s" -> 0,
-  "l" -> l,
-  "j" -> l,
-  "m"-> m,
-  "n"->n,
-  "k" ->k,
-  "a" -> a,
-  "\[Omega]" -> \[Omega],
-  "Eigenvalue" -> \[Lambda],
-  "Type" ->{"LorenzGaugeReconstructionEccentric","field"-> "\[Kappa]", "Semi-latus Rectum" -> p, "Eccentricity" -> e,"Inclination"->x},
-  "rmin" -> rMin,
-  "rmax" -> rMax,
-  "Domain" -> Domain,
-  "RadialFunctions" ->
-  <|"Up"->(Evaluate[ZI \[Kappa]Up[#]]&), "In"->(Evaluate[ZH \[Kappa]In[#]]&)|>
-  ,
-  "RadialFunctionDerivatives" ->
-  <|"Up"->(Evaluate[ZI d\[Kappa]Up[#]]&),"In"->(Evaluate[ZH d\[Kappa]In[#]]&)|>
-  ,
-  "AngularFunction" -> S,
-  "h" -> <|"Up"->(Evaluate[ZI hUp[#]]&), "In"->(Evaluate[ZH hIn[#]]&)|>,
-  "dh" -> <|"Up"->(Evaluate[ZI dhUp[#]]&), "In"->(Evaluate[ZH dhIn[#]]&)|>,
-  "\[Gamma]"->\[Gamma],
-  "Amplitudes"-><|"\[ScriptCapitalI]"->ZI,"\[ScriptCapitalH]"->ZH|>,
-  "Grid"-><|"Up"->PUp["Grid"],"Up"->PIn["Grid"]|>,
-  "BoundaryLocations"-><|"In"->r\[ScriptCapitalH],"Up"->r\[ScriptCapitalI]|>
-  |>
-  ];
-  Clear[ Prec,\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta], \[Lambda]l, bl,bj,hl,hj,
- rp,rm,\[CapitalOmega]p,Num\[ScriptCapitalH]Terms,Num\[ScriptCapitalI]Terms,r\[ScriptCapitalH],r\[ScriptCapitalI],ch,dh,c\[Kappa]2,d\[Kappa]2,c\[Kappa]0,d\[Kappa]0,\[Beta]in,\[Beta]up,d\[Beta]in,d\[Beta]up,\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
- \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH], ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,BLs,numterms,Coeffs];
-  assoc
-  ]*)
-
-
-(* ::Subsection:: *)
-(*Integration (NEW)*)
-
-
-\[Kappa]ParticularSolution[l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;(AllTrue[orbit["Frequencies"], InexactNumberQ]):=
- Module[{assoc, Domain, Prec,S, \[Omega],\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta], \[Lambda],  rMin, rMax, a, p, e, x,s=0,\[Gamma],
- rp,rm,\[CapitalOmega]p,r\[ScriptCapitalH],r\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
- \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH], ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,numterms,
- \[Rho],P,Q,PUp,PIn,dPUp,dPIn,QUp,QIn,dQUp,dQIn,hIn,hUp,dhIn,dhUp,TRIn,TRUp,ZI,ZH,debug},
-  debug = OptionValue["Debug"];
-  {a, p, e, x} = orbit /@ {"a", "p", "e", "Inclination"};
-  Prec = Precision[p];  
-  {\[CapitalUpsilon]t,\[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta], \[CapitalUpsilon]\[Phi]} = {"\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(t\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(r\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(\[Theta]\)]\)","\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(\[Phi]\)]\)"}/.orbit["Frequencies"];
-  {\[CapitalOmega]r, \[CapitalOmega]\[Theta], \[CapitalOmega]\[Phi]} = (1/\[CapitalUpsilon]t){\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi]};
-  
-  
-  rp = 1+Sqrt[1-a^2];
-  rm = 1-Sqrt[1-a^2];
-  {rMin,rMax} = {p/(1+e), p/(1-e)};
-  \[Omega] = m \[CapitalOmega]\[Phi] + n \[CapitalOmega]r + k \[CapitalOmega]\[Theta];
-  \[CapitalOmega]p = \[Omega] - (a m)/(2 rp);
-  
-  S = SpinWeightedSpheroidalHarmonicS[0,l,m,a \[Omega],Method->{"SphericalExpansion","NumTerms"->If[IntegerQ[OptionValue["SphericalTerms"]],OptionValue["SphericalTerms"],Automatic]}];
-  \[Lambda] = S["Eigenvalue"]; (*These will always be the \[Lambda]j's*)
-  If[a==0,
-  \[Gamma]= (*2\[Pi]*) SphericalCoupling[l,l,m];
-  ,
-  \[Gamma] = GammaCoupling[S,S];
-  ];
-    
-  (*Hyperboloidal coords*)
-  
-  {\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],h\[ScriptCapitalI],dh\[ScriptCapitalI],r\[ScriptCapitalI]} = {"\[Kappa]2\[ScriptCapitalI]","d\[Kappa]2\[ScriptCapitalI]","\[Kappa]0\[ScriptCapitalI]","d\[Kappa]0\[ScriptCapitalI]","h\[ScriptCapitalI]","dh\[ScriptCapitalI]","r\[ScriptCapitalI]"}/.KappaUpBC[l,m,a,\[Omega],\[Lambda]];
-  {\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],h\[ScriptCapitalH],dh\[ScriptCapitalH],r\[ScriptCapitalH]} = {"\[Kappa]2\[ScriptCapitalH]","d\[Kappa]2\[ScriptCapitalH]","\[Kappa]0\[ScriptCapitalH]","d\[Kappa]0\[ScriptCapitalH]","h\[ScriptCapitalH]","dh\[ScriptCapitalH]","r\[ScriptCapitalH]"}/.KappaInBC[l,m,a,\[Omega],\[Lambda]];
-  If[debug,Print["Up Boundary: "<>ToString[r\[ScriptCapitalI]]<>", In Boundary: "<>ToString[r\[ScriptCapitalH]]]];
-  Domain = OptionValue["Domain"];
-  Domain = If[MatchQ[Domain,{x_/;NumericQ[x],y_/;NumericQ[y]}],SetPrecision[Domain,Prec],{r\[ScriptCapitalH],r\[ScriptCapitalI]}];
-  
-  (*Define ODEs to Solve*)
-  ODESystem\[ScriptCapitalH] =
-  SetPrecision[
-  {-(((a^2+(-2+r) r) Q[r] (r^2+a^2 \[Gamma]))/(2 r^4))+((a^2+(-2+r) r)^2 (a^2+2 (-1+Sqrt[1-a^2])-r (-2+2 Sqrt[1-a^2]+r)) (P[r] (-((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda])))+2 a r (-I a^3-I a (-2+r) r) \[Omega])+r (a^2+(-2+r) r) (-2 I (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][P][r]-r (a^2+(-2+r) r) Derivative[2][P][r])))/((1+Sqrt[1-a^2]-r)^2 r^6 (-1+Sqrt[1-a^2]+r)^4)==0,1/r^6 Q[r] ((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (I a^3+I a (-2+r) r) \[Omega])+(2 I (a^2+(-2+r) r) (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][Q][r])/r^5+((a^2+(-2+r) r)^2 Derivative[2][Q][r])/r^4==0,P[r\[ScriptCapitalH]]==E^(-I m \[Phi]Reg[r\[ScriptCapitalH],a]+I rs[r\[ScriptCapitalH],a] \[Omega]) r\[ScriptCapitalH] (\[Kappa]2\[ScriptCapitalH]+a^2 \[Kappa]0\[ScriptCapitalH] \[Gamma]),Derivative[1][P][r\[ScriptCapitalH]]==1/(a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) E^(I (-m \[Phi]Reg[r\[ScriptCapitalH],a]+rs[r\[ScriptCapitalH],a] \[Omega])) (r\[ScriptCapitalH] (a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) (d\[Kappa]2\[ScriptCapitalH]+a^2 d\[Kappa]0\[ScriptCapitalH] \[Gamma])+(\[Kappa]2\[ScriptCapitalH]+a^2 \[Kappa]0\[ScriptCapitalH] \[Gamma]) (-I a m r\[ScriptCapitalH]+a^2 (1+I r\[ScriptCapitalH] \[Omega])+r\[ScriptCapitalH] (-2+r\[ScriptCapitalH]+I r\[ScriptCapitalH]^2 \[Omega]))),Q[r\[ScriptCapitalH]]==E^(-I m \[Phi]Reg[r\[ScriptCapitalH],a]+I rs[r\[ScriptCapitalH],a] \[Omega]) h\[ScriptCapitalH] r\[ScriptCapitalH],Derivative[1][Q][r\[ScriptCapitalH]]==1/(a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH]) E^(I (-m \[Phi]Reg[r\[ScriptCapitalH],a]+rs[r\[ScriptCapitalH],a] \[Omega])) (dh\[ScriptCapitalH] r\[ScriptCapitalH] (a^2+(-2+r\[ScriptCapitalH]) r\[ScriptCapitalH])+h\[ScriptCapitalH] (-I a m r\[ScriptCapitalH]+a^2 (1+I r\[ScriptCapitalH] \[Omega])+r\[ScriptCapitalH] (-2+r\[ScriptCapitalH]+I r\[ScriptCapitalH]^2 \[Omega])))}
-  ,
-  Precision[p]];
-  ODESystem\[ScriptCapitalI] = 
-  SetPrecision[
- {1/r (a^2+(-2+r) r) (-2+a^2+2 Sqrt[1-a^2]+2 r-2 Sqrt[1-a^2] r-r^2) (2 ((-2+r) r^2 (2+r \[Lambda])+a^4 (-2+2 I r \[Omega])+2 a^3 m r (I+2 r \[Omega])+a^2 r (6+r (-2+\[Lambda]-4 I \[Omega])+2 I r^2 \[Omega])+2 a m r^2 (-2 I+I r+2 r^2 \[Omega])) P[r]+r (a^2+(-2+r) r) ((r^3+a^2 r \[Gamma]) Q[r]-4 I (a m r+a^2 (I+r \[Omega])+r (-I+r^2 \[Omega])) Derivative[1][P][r]-2 r (a^2+(-2+r) r) Derivative[2][P][r]))==0,1/r^6 (((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (-I a^3-2 a^2 m r-I a (-2+r) r-2 m r^3) \[Omega]) Q[r]+2 I r (a^2+(-2+r) r) (a m r+a^2 (I+r \[Omega])+r (-I+r^2 \[Omega])) Derivative[1][Q][r]+r^2 (a^2+(-2+r) r)^2 Derivative[2][Q][r])==0,P[r\[ScriptCapitalI]]==E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) r\[ScriptCapitalI] (a^2 \[Gamma] \[Kappa]0\[ScriptCapitalI]+\[Kappa]2\[ScriptCapitalI]),Derivative[1][P][r\[ScriptCapitalI]]==(E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) (r\[ScriptCapitalI] (a^2+(-2+r\[ScriptCapitalI]) r\[ScriptCapitalI]) (d\[Kappa]2\[ScriptCapitalI]+a^2 d\[Kappa]0\[ScriptCapitalI] \[Gamma])+(a^2 \[Gamma] \[Kappa]0\[ScriptCapitalI]+\[Kappa]2\[ScriptCapitalI]) (-I a m r\[ScriptCapitalI]+a^2 (1-I r\[ScriptCapitalI] \[Omega])+r\[ScriptCapitalI] (-2+r\[ScriptCapitalI]-I r\[ScriptCapitalI]^2 \[Omega]))))/(a^2+(-2+r\[ScriptCapitalI]) r\[ScriptCapitalI]),Q[r\[ScriptCapitalI]]==E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) h\[ScriptCapitalI] r\[ScriptCapitalI],Derivative[1][Q][r\[ScriptCapitalI]]==(E^(-I (\[Omega] rs[r\[ScriptCapitalI],a]+m \[Phi]Reg[r\[ScriptCapitalI],a])) (-I a h\[ScriptCapitalI] m r\[ScriptCapitalI]+a^2 (h\[ScriptCapitalI]+dh\[ScriptCapitalI] r\[ScriptCapitalI]-I h\[ScriptCapitalI] r\[ScriptCapitalI] \[Omega])+r\[ScriptCapitalI] (dh\[ScriptCapitalI] (-2+r\[ScriptCapitalI]) r\[ScriptCapitalI]+h\[ScriptCapitalI] (-2+r\[ScriptCapitalI]-I r\[ScriptCapitalI]^2 \[Omega]))))/(a^2+(-2+r\[ScriptCapitalI]) r\[ScriptCapitalI])}
-  ,
-  Precision[p]];
-  
-  
-  If[debug,  Print["NDSolve In"]];
-  {PIn,dPIn,QIn,dQIn} ={P,P',Q,Q'}/. NDSolve[
-  ODESystem\[ScriptCapitalH],  {P,P',Q,Q'},{r,Domain[[1]],(11/10)rMax},
-  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching",InterpolationOrder->All,StartingStepSize->0.1,MaxStepSize->0.1 ][[1]];
-  
-  If[debug,  Print["NDSolve Up"]];
-  {PUp,dPUp,QUp,dQUp} = {P,P',Q,Q'}/. NDSolve[
-  ODESystem\[ScriptCapitalI],{P,P',Q,Q'},{r,(9/10)rMin,Domain[[2]]},
-  AccuracyGoal->.7 Precision[p],PrecisionGoal->.7 Precision[p],WorkingPrecision-> Precision[p],MaxSteps->Infinity,Method->"StiffnessSwitching",InterpolationOrder->All,StartingStepSize->0.1,MaxStepSize->0.1 ][[1]];
-  
-  \[Kappa]In =Function[{\[Rho]}, 1/\[Rho] E^( - I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PIn[\[Rho]]];
-  \[Kappa]Up =Function[{\[Rho]}, 1/\[Rho] E^( + I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) PUp[\[Rho]]];
-  
-  d\[Kappa]In= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (-\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1-I \[Rho] \[Omega])+\[Rho] (2-\[Rho]-I \[Rho]^2 \[Omega])) PIn[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dPIn[\[Rho]])];
-  d\[Kappa]Up= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (+\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1+I \[Rho] \[Omega])+\[Rho] (2-\[Rho]+I \[Rho]^2 \[Omega])) PUp[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dPUp[\[Rho]])];
-  
-  hIn =Function[{\[Rho]}, 1/\[Rho] E^( - I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) QIn[\[Rho]]];
-  hUp =Function[{\[Rho]}, 1/\[Rho] E^( + I \[Omega] rs[\[Rho],a] +I m \[Phi]Reg[\[Rho],a]) QUp[\[Rho]]];
-  
-  dhIn= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (-\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1-I \[Rho] \[Omega])+\[Rho] (2-\[Rho]-I \[Rho]^2 \[Omega])) QIn[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dQIn[\[Rho]])];
-  dhUp= Function[{\[Rho]},1/(\[Rho]^2 (a^2+(-2+\[Rho]) \[Rho])) E^(I (+\[Omega] rs[\[Rho],a]+m \[Phi]Reg[\[Rho],a])) ((I a m \[Rho]+a^2 (-1+I \[Rho] \[Omega])+\[Rho] (2-\[Rho]+I \[Rho]^2 \[Omega])) QUp[\[Rho]]+\[Rho] (a^2+(-2+\[Rho]) \[Rho]) dQUp[\[Rho]])];  
-  
-  If[debug,Print["Trace VoP"]];
-  TRUp = TeukolskyRadialFunction[s, l, m, a, \[Omega],
-     Association["s" -> s, "l" -> l, "m" -> m, "a" -> a, "\[Omega]" -> \[Omega], "Eigenvalue" -> \[Lambda],
-      "BoundaryConditions" -> "Up", "Domain" -> Domain,
-      "RadialFunction" -> hUp
-     ]
-    ];
-    
-  TRIn = TeukolskyRadialFunction[s, l, m, a, \[Omega],
-     Association["s" -> s, "l" -> l, "m" -> m, "a" -> a, "\[Omega]" -> \[Omega], "Eigenvalue" -> \[Lambda],
-      "BoundaryConditions" -> "In", "Domain" -> Domain,"Amplitudes"->TeukolskyRadial[s,l,m,a,\[Omega]]["In"]["Amplitudes"],
-      "RadialFunction" -> hIn
-     ]
-    ];  
-  {ZI,ZH} = 4{"\[ScriptCapitalI]","\[ScriptCapitalH]"}/. Teukolsky`ConvolveSource`Private`ConvolveSource[0,l,m,n,k,<|"In"->TRIn,"Up"->TRUp|>,S,orbit];
-  
-  assoc =   
-  KappaParticularMode[
-  <|
-  "Orbit"->orbit,
-  "s" -> 0,
-  "l" -> l,
-  "j" -> l,
-  "m"-> m,
-  "n"->n,
-  "k" ->k,
-  "a" -> a,
-  "\[Omega]" -> \[Omega],
-  "Eigenvalue" -> \[Lambda],
-  "Type" ->{"LorenzGaugeReconstructionEccentric","field"-> "\[Kappa]", "Semi-latus Rectum" -> p, "Eccentricity" -> e,"Inclination"->x},
-  "rmin" -> rMin,
-  "rmax" -> rMax,
-  "Domain" -> Domain,
-  "RadialFunctions" ->
-  <|"Up"->(Evaluate[ZI \[Kappa]Up[#]]&), "In"->(Evaluate[ZH \[Kappa]In[#]]&)|>
-  ,
-  "RadialFunctionDerivatives" ->
-  <|"Up"->(Evaluate[ZI d\[Kappa]Up[#]]&),"In"->(Evaluate[ZH d\[Kappa]In[#]]&)|>
-  ,
-  "AngularFunction" -> S,
-  "h" -> <|"Up"->(Evaluate[ZI hUp[#]]&), "In"->(Evaluate[ZH hIn[#]]&)|>,
-  "dh" -> <|"Up"->(Evaluate[ZI dhUp[#]]&), "In"->(Evaluate[ZH dhIn[#]]&)|>,
-  "\[Gamma]"->\[Gamma],
-  "Amplitudes"-><|"\[ScriptCapitalI]"->ZI,"\[ScriptCapitalH]"->ZH|>,
-  "Grid"-><|"Up"->PUp["Grid"],"Up"->PIn["Grid"]|>,
-  "BoundaryLocations"-><|"In"->r\[ScriptCapitalH],"Up"->r\[ScriptCapitalI]|>
-  |>
-  ];
-  Clear[ Prec,\[CapitalUpsilon]t,\[CapitalUpsilon]r,\[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Phi], \[CapitalOmega]\[Theta],
- rp,rm,\[CapitalOmega]p,r\[ScriptCapitalH],r\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Kappa],\[Kappa]2In,\[Kappa]2Up,\[Kappa]0In,
- \[Kappa]0Up,\[Kappa]Up,\[Kappa]In,d\[Kappa]Up,d\[Kappa]In,h0,h\[ScriptCapitalI],dh\[ScriptCapitalI],h\[ScriptCapitalH],dh\[ScriptCapitalH], ODESystem\[ScriptCapitalH],ODESystem\[ScriptCapitalI],r,numterms,debug];
-  assoc
-  ]
-
-
-
-(* ::Subsection::Closed:: *)
-(*Output format*)
-
-
-KappaParticularMode /:
- MakeBoxes[tm:KappaParticularMode[assoc_], form:(StandardForm|TraditionalForm)] :=
- Module[{summary, extended},
-  summary = {Row[{BoxForm`SummaryItem[{"s: ", assoc["s"]}], "  ",
-                  BoxForm`SummaryItem[{"l: ", assoc["l"]}], "  ",
-                  BoxForm`SummaryItem[{"j: ", assoc["j"]}], "  ",
-                  BoxForm`SummaryItem[{"m: ", assoc["m"]}], "  ",
-                  BoxForm`SummaryItem[{"a: ", assoc["a"]}], "  ",
-                  BoxForm`SummaryItem[{"\[Omega]: ", assoc["\[Omega]"]}]}],
-             BoxForm`SummaryItem[{"Type: ", First[assoc["Type"]]}]};
-  extended = {BoxForm`SummaryItem[{"n: ", assoc["n"]}],
-              BoxForm`SummaryItem[{"k: ", assoc["k"]}],
-              BoxForm`SummaryItem[{"Eigenvalue: ", assoc["Eigenvalue"]}],
-              BoxForm`SummaryItem[{"Type details: ", Column[Rest[assoc["Type"]]]}]};
-  BoxForm`ArrangeSummaryBox[
-    KappaParticularMode,
-    tm,
-    None,
-    summary,
-    extended,
-    form
-  ]
-];
-
-
-(* ::Subsection::Closed:: *)
-(*Special Cases*)
-
-
-\[Kappa]ParticularSolution[l_Integer, m_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]]/;AllTrue[MemberQ[orbit["Type"],#]&/@{"Equatorial","Circular"},#==True&]:=
-\[Kappa]ParticularSolution[l, m, 0, 0, orbit, opts]
-
-\[Kappa]ParticularSolution[l_Integer, m_Integer, n_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]]/;AllTrue[MemberQ[orbit["Type"],#]&/@{"Equatorial","Eccentric"},#==True&]:=
-\[Kappa]ParticularSolution[l, m, n, 0, orbit, opts]
-
-\[Kappa]ParticularSolution[l_Integer, m_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]]/;AllTrue[MemberQ[orbit["Type"],#]&/@{"Inclined","Circular"},#==True&]:=
-\[Kappa]ParticularSolution[l, m, 0, k, orbit, opts]
-
-
-(* ::Subsection::Closed:: *)
-(*Accessing attributes*)
-
-
-KappaParticularMode[assoc_Association][key_String]/;KeyExistsQ[assoc, key]:= assoc[key];
-
-Keys[m_KappaParticularMode] ^:= Keys[m[[1]]];
-
-
-(* ::Subsection::Closed:: *)
-(*Numerical Evaluation*)
-
-
-kappaReplacementRule = Derivative[n_][\[Kappa]][r]:>D[(KroneckerDelta[l,j]r^2+a^2 \[Gamma])/(2 \[CapitalDelta][r,a]),{r,n-2}]
-hReplacementRule
-
-
-KappaParticularMode[assoc_Association]["Up"][r:(_?NumericQ|{_?NumericQ..})] := assoc["RadialFunctions"]["Up"][r];
-KappaParticularMode[assoc_Association]["In"][r:(_?NumericQ|{_?NumericQ..})] := assoc["RadialFunctions"]["In"][r];
-
-Derivative[n_][KappaParticularMode[assoc_Association]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["RadialFunctionDerivatives"]["Up"][r];
-Derivative[n_][KappaParticularMode[assoc_Association]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["RadialFunctionDerivatives"]["In"][r];
-
-Derivative[n_][KappaParticularMode[assoc_Association]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 := 
-Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],\[Kappa]r =assoc["RadialFunctions"]["Up"][r],d\[Kappa]r =assoc["RadialFunctionDerivatives"]["Up"][r],hr =assoc["h"]["Up"][r],dhr =assoc["dh"]["Up"][r],\[Kappa],\[Kappa]n,h,r0},
-
-\[Kappa]n = Derivative[n][\[Kappa]][r0]//.{Derivative[i_][\[Kappa]][r0]/;i>=2 :> D[(KroneckerDelta[l,j]r0^2+a^2 \[Gamma])/(2 (r0^2-2 r0 +a^2)) h[r0]-(2(r0-1))/(r0^2-2 r0 +a^2) \[Kappa]'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])\[Kappa][r0],{r0,i-2}],Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]} ;
-\[Kappa]n/.{\[Kappa][r0]->\[Kappa]r,\[Kappa]'[r0]->d\[Kappa]r,h[r0]->hr,h'[r0]->dhr,r0->r}
-];
-Derivative[n_][KappaParticularMode[assoc_Association]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 :=
-Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],\[Kappa]r =assoc["RadialFunctions"]["In"][r],d\[Kappa]r =assoc["RadialFunctionDerivatives"]["In"][r],hr =assoc["h"]["In"][r],dhr =assoc["dh"]["In"][r],\[Kappa],\[Kappa]n,h,r0},
-
-\[Kappa]n = Derivative[n][\[Kappa]][r0]//.{Derivative[i_][\[Kappa]][r0]/;i>=2 :> D[(KroneckerDelta[l,j]r0^2+a^2 \[Gamma])/(2 (r0^2-2 r0 +a^2)) h[r0]-(2(r0-1))/(r0^2-2 r0 +a^2) \[Kappa]'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])\[Kappa][r0],{r0,i-2}],Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]} ;
-\[Kappa]n/.{\[Kappa][r0]->\[Kappa]r,\[Kappa]'[r0]->d\[Kappa]r,h[r0]->hr,h'[r0]->dhr,r0->r}
-];
-
-
-(*Source rules*)
-KappaParticularMode[assoc_Association]["h"]["Up"][r:(_?NumericQ|{_?NumericQ..})] := assoc["h"]["Up"][r];
-KappaParticularMode[assoc_Association]["h"]["In"][r:(_?NumericQ|{_?NumericQ..})] := assoc["h"]["In"][r];
-
-Derivative[n_][KappaParticularMode[assoc_Association]["h"]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["dh"]["Up"][r];
-Derivative[n_][KappaParticularMode[assoc_Association]["h"]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n==1 := assoc["dh"]["In"][r];
-
-Derivative[n_][KappaParticularMode[assoc_Association]["h"]["Up"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 :=
-Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],hr =assoc["h"]["Up"][r],dhr =assoc["dh"]["Up"][r],hn,h,r0},
-
-hn = Derivative[n][h][r0]//.{Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]} ;
-hn/.{h[r0]->hr,h'[r0]->dhr,r0->r}
-];
-Derivative[n_][KappaParticularMode[assoc_Association]["h"]["In"]][r:(_?NumericQ|{_?NumericQ..})]/;n>=2 :=
-Module[{a = assoc["a"],\[Omega] = assoc["\[Omega]"],m = assoc["m"], l = assoc["l"], j = assoc["j"],\[Gamma] = assoc["\[Gamma]"],\[Lambda] = assoc["Eigenvalue"],hr =assoc["h"]["In"][r],dhr =assoc["dh"]["In"][r],hn,h,r0},
-
-hn = Derivative[n][h][r0]//.{Derivative[i_][h][r0]/;i>=2 :> D[-((2(r0-1))/(r0^2-2 r0 +a^2))h'[r0]-1/(r0^2-2 r0 +a^2) (((r0^2+a^2)\[Omega] - m a)^2/(r0^2-2 r0 +a^2)-\[Lambda])h[r0],{r0,i-2}]} ;
-hn/.{h[r0]->hr,h'[r0]->dhr,r0->r}
-];
 
 
 (* ::Section::Closed:: *)
