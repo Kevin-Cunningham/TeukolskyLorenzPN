@@ -176,7 +176,7 @@ finalI]
 (*ConvolveSource*)
 
 
-ConvolveLorenzSource[s:(-2|2), l_Integer, m_Integer, n_Integer, k_Integer, R_, S_, orbit_] :=
+ConvolveLorenzSource[s:(-2|2), l_Integer, m_Integer, n_Integer, k_Integer, R_, S_, orbit_, opts:OptionsPattern[]] :=
  Teukolsky`ConvolveSource`Private`ConvolveSource[s, l, m, n, k, R, S, orbit] / (-I R["In"]["\[Omega]"]);
 
 
@@ -1142,8 +1142,8 @@ ConvolveLorenzSourcePointParticleGeneric[0, n_Integer, k_Integer, R_, SH_, orbit
   \[Theta]q[q\[Theta]_] := \[Theta]q[q\[Theta]] = \[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]];
 
   (* Mino-time four-velocities *)
-  urq[qr_] := urq[qr] = urpi[(qr-qr0)/\[CapitalUpsilon]r];
-  u\[Theta]q[q\[Theta]_] := u\[Theta]q[q\[Theta]] = u\[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]];
+  urq[qr_] := urq[qr] = (rpi[(qr-qr0)/\[CapitalUpsilon]r]^2 + a^2 Cos[\[Theta]pi[(qr-qr0)/\[CapitalUpsilon]r]]^2) urpi[(qr-qr0)/\[CapitalUpsilon]r];
+  u\[Theta]q[q\[Theta]_] := u\[Theta]q[q\[Theta]] = (rpi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]]^2 + a^2 Cos[\[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]]]^2) u\[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]];
 
   integrand[qr_?NumericQ, q\[Theta]_?NumericQ, RF_]:=
    Module[{S\[Dagger]\[Chi],M=1, \[ScriptM] = m, \[ScriptN] = n, \[ScriptK] = k,\[Omega]$2,\[Omega]$3,a$2,a$3,a$4,a$5, c\[Theta],c\[Theta]$2,c\[Theta]$3,c\[Theta]$4, s\[Theta],s\[Theta]$2,s\[Theta]$3,s\[Theta]$4,s\[Theta]$5,s\[Theta]$6,s\[Theta]$7,s\[Theta]$8, ul, un, um, umb,C11,C12,C13,C14,C22,C23,C24,C33,C34,C44, r,r$2,r2, R0, R1, R2, R3, R4, R5, \[Theta], S0, S1, S2 , S3, S4, S5, Q0,Q0$2,Q0$3,Q0$4, Q1,Q1$2, Q2, Q3, Q4, Q5, \[CapitalDelta],\[CapitalDelta]$2,\[CapitalDelta]$3,\[CapitalDelta]$4,\[CapitalDelta]$5, \[CapitalDelta]p,\[CapitalDelta]p$2,\[CapitalDelta]p$3,\[CapitalDelta]p$4,\[CapitalDelta]p$5, K0,K0$2,K0$3,K0$4,K0$5, \[Zeta],\[Zeta]$2,\[Zeta]$3,\[Zeta]$4,\[Zeta]$5,\[Zeta]$6,\[Zeta]$7, \[Zeta]b,\[Zeta]b$2,\[Zeta]b$3,\[Zeta]b$4,\[Zeta]b$5,\[Zeta]b$6,\[Zeta]b$7, \[CapitalSigma],\[CapitalSigma]$2,\[CapitalSigma]$3,\[CapitalSigma]$4,\[CapitalSigma]$5, drd\[Lambda], d\[Theta]d\[Lambda], pmr, pm\[Theta], \[Chi]r, \[Chi]\[Theta],output,\[Zeta]$1\[Zeta]b$1,\[Zeta]$1\[Zeta]b$2,\[Zeta]$1\[Zeta]b$3,\[Zeta]$1\[Zeta]b$4,\[Zeta]$1\[Zeta]b$5,\[Zeta]$1\[Zeta]b$6,\[Zeta]$1\[Zeta]b$7,\[Zeta]$2\[Zeta]b$1,\[Zeta]$2\[Zeta]b$2,\[Zeta]$2\[Zeta]b$3,\[Zeta]$2\[Zeta]b$4,\[Zeta]$2\[Zeta]b$5,\[Zeta]$2\[Zeta]b$6,\[Zeta]$2\[Zeta]b$7,\[Zeta]$3\[Zeta]b$1,\[Zeta]$3\[Zeta]b$2,\[Zeta]$3\[Zeta]b$3,\[Zeta]$3\[Zeta]b$4,\[Zeta]$3\[Zeta]b$5,\[Zeta]$3\[Zeta]b$6,\[Zeta]$3\[Zeta]b$7,\[Zeta]$4\[Zeta]b$1,\[Zeta]$4\[Zeta]b$2,\[Zeta]$4\[Zeta]b$3,\[Zeta]$4\[Zeta]b$4,\[Zeta]$4\[Zeta]b$5,\[Zeta]$4\[Zeta]b$6,\[Zeta]$4\[Zeta]b$7,\[Zeta]$5\[Zeta]b$1,\[Zeta]$5\[Zeta]b$2,\[Zeta]$5\[Zeta]b$3,\[Zeta]$5\[Zeta]b$4,\[Zeta]$5\[Zeta]b$5,\[Zeta]$5\[Zeta]b$6,\[Zeta]$5\[Zeta]b$7,\[Zeta]$6\[Zeta]b$1,\[Zeta]$6\[Zeta]b$2,\[Zeta]$6\[Zeta]b$3,\[Zeta]$6\[Zeta]b$4,\[Zeta]$6\[Zeta]b$5,\[Zeta]$6\[Zeta]b$6,\[Zeta]$6\[Zeta]b$7,\[Zeta]$7\[Zeta]b$1,\[Zeta]$7\[Zeta]b$2,\[Zeta]$7\[Zeta]b$3,\[Zeta]$7\[Zeta]b$4,\[Zeta]$7\[Zeta]b$5,\[Zeta]$7\[Zeta]b$6,\[Zeta]$7\[Zeta]b$7,R0S0,R0S1,R0S2,R0S3,R0S4,R0S5,R1S0,R1S1,R1S2,R1S3,R1S4,R1S5,R2S0,R2S1,R2S2,R2S3,R2S4,R2S5,R3S0,R3S1,R3S2,R3S3,R3S4,R3S5,R4S0,R4S1,R4S2,R4S3,R4S4,R4S5,R5S0,R5S1,R5S2,R5S3,R5S4,R5S5},
@@ -1179,7 +1179,7 @@ ConvolveLorenzSourcePointParticleGeneric[0, n_Integer, k_Integer, R_, SH_, orbit
 	\[CapitalSigma]$5 = \[Zeta]$5\[Zeta]b$5;
 	
 	
-	{drd\[Lambda],d\[Theta]d\[Lambda]} = {\[CapitalSigma] urq[qr],\[CapitalSigma] u\[Theta]q[q\[Theta]]};
+	{drd\[Lambda],d\[Theta]d\[Lambda]} = {urq[qr],u\[Theta]q[q\[Theta]]};
 	ul =(drd\[Lambda]-(a$2+r$2) \[ScriptCapitalE]+a \[ScriptCapitalL])/\[CapitalDelta];
 	un =-((drd\[Lambda]+(a$2+r$2) \[ScriptCapitalE]-a \[ScriptCapitalL])/(2 \[CapitalSigma]));
 	um = (d\[Theta]d\[Lambda]-I a s\[Theta] \[ScriptCapitalE]+(I \[ScriptCapitalL])/s\[Theta])/(r2 \[Zeta]b);
@@ -1230,11 +1230,11 @@ ConvolveLorenzSourcePointParticleGeneric[0, n_Integer, k_Integer, R_, SH_, orbit
   Print[Precision[R["Up"][p]]];
   Print[wpIn];
   Print[wpUp];*)
-  (*\[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn(*, PrecisionGoal->16, MaxRecursion->1000*),MaxRecursion->20], NIntegrate::precw];
-  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp(*, PrecisionGoal->16, MaxRecursion->1000*),MaxRecursion->20], NIntegrate::precw];*)
-  \[Alpha]In= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandIn,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->OptionValue["MinRec"],"MaxGrid"->OptionValue["MaxRec"],"Precision"->(8/10)wpIn,"Tolerance"->OptionValue["Tol"],"ToleranceType"->"Relative","LowModeCutoff"->OptionValue["lowmodecutoff"],"Richardson"->OptionValue["richardson"],"Verbose"->OptionValue["verbose"]];
-  \[Alpha]Up= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandUp,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->OptionValue["MinRec"],"MaxGrid"->OptionValue["MaxRec"],"Precision"->(8/10)wpIn,"Tolerance"->OptionValue["Tol"],"ToleranceType"->"Relative","LowModeCutoff"->OptionValue["lowmodecutoff"],"Richardson"->OptionValue["richardson"],"Verbose"->OptionValue["verbose"]];
-  
+  \[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn], NIntegrate::precw];
+  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp], NIntegrate::precw];
+  (*\[Alpha]In= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandIn,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->OptionValue["MinRec"],"MaxGrid"->OptionValue["MaxRec"],"Precision"->(8/10)wpIn,"Tolerance"->OptionValue["Tol"],"ToleranceType"->"Relative","LowModeCutoff"->OptionValue["lowmodecutoff"],"Richardson"->OptionValue["richardson"],"Verbose"->OptionValue["verbose"]];
+  \[Alpha]Up= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandUp,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->OptionValue["MinRec"],"MaxGrid"->OptionValue["MaxRec"],"Precision"->(8/10)wpIn,"Tolerance"->OptionValue["Tol"],"ToleranceType"->"Relative","LowModeCutoff"->OptionValue["lowmodecutoff"],"Richardson"->OptionValue["richardson"],"Verbose"->OptionValue["verbose"]];*)  
+
   \[Xi] = m(\[CapitalDelta]\[Phi]r[qr0]+\[CapitalDelta]\[Phi]\[Theta][q\[Theta]0]-q\[Phi]0) - \[Omega](\[CapitalDelta]tr[qr0]+\[CapitalDelta]t\[Theta][q\[Theta]0]-qt0) - k q\[Theta]0 - n qr0;
 
   ZIn = (-2)(I/(4 \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
