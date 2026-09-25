@@ -467,14 +467,14 @@ ConvolveLorenzSourcePointParticleGeneric[-1, n_Integer, k_Integer, R_, SH_, orbi
   \[Theta]q[q\[Theta]_] := \[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]];
 
   (* Mino-time four-velocities *)
-  urq[qr_] := urpi[(qr-qr0)/\[CapitalUpsilon]r];
-  u\[Theta]q[q\[Theta]_] := u\[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]];
+  urq[qr_] := (rpi[(qr-qr0)/\[CapitalUpsilon]r]^2 + a^2 Cos[\[Theta]pi[(qr-qr0)/\[CapitalUpsilon]r]]^2) urpi[(qr-qr0)/\[CapitalUpsilon]r];
+  u\[Theta]q[q\[Theta]_] := (rpi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]]^2 + a^2 Cos[\[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]]]^2) u\[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]];
 
   integrand[qr_, q\[Theta]_, RF_]:=
    Module[{M=1, \[ScriptM] = m, \[ScriptN] = n, \[ScriptK] = k, c\[Theta], s\[Theta], ul, un, um, umb, r, R0, R1, R2, R3, R4, R5, \[Theta], S0, S1, S2 , S3, S4, S5, Q0, Q1, Q2, Q3, Q4, Q5, \[CapitalDelta], \[CapitalDelta]p, K0, \[Zeta], \[Zeta]b, \[CapitalSigma], drd\[Lambda], d\[Theta]d\[Lambda], pmr, pm\[Theta], \[Chi]r, \[Chi]\[Theta],output},
  
 	{r,\[Theta]} = {rq[qr],\[Theta]q[q\[Theta]]};
-	{drd\[Lambda],d\[Theta]d\[Lambda]} = {(r^2+a^2 Cos[\[Theta]]^2)urq[qr],(r^2+a^2 Cos[\[Theta]]^2)u\[Theta]q[q\[Theta]]};
+	{drd\[Lambda],d\[Theta]d\[Lambda]} = {urq[qr],u\[Theta]q[q\[Theta]]};
 	
 	\[CapitalDelta] = r^2-2 M r+a^2;
 	\[CapitalDelta]p = 2(r-M);
@@ -533,8 +533,8 @@ ConvolveLorenzSourcePointParticleGeneric[-1, n_Integer, k_Integer, R_, SH_, orbi
   wpIn = Precision[integrandIn[0, 0]];
   wpUp = Precision[integrandUp[0, 0]];
 
-  \[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn, PrecisionGoal->10, MaxRecursion->100], NIntegrate::precw];
-  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp, PrecisionGoal->10, MaxRecursion->100], NIntegrate::precw];
+  \[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn], NIntegrate::precw];
+  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp], NIntegrate::precw];
   (*\[Alpha]In= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandIn,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->OptionValue["MinRec"],"MaxGrid"->OptionValue["MaxRec"],"Precision"->(8/10)wpIn,"Tolerance"->OptionValue["Tol"],"ToleranceType"->"Relative","LowModeCutoff"->OptionValue["lowmodecutoff"],"Richardson"->OptionValue["richardson"],"Verbose"->OptionValue["verbose"]];
   \[Alpha]Up= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandUp,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->OptionValue["MinRec"],"MaxGrid"->OptionValue["MaxRec"],"Precision"->(8/10)wpIn,"Tolerance"->OptionValue["Tol"],"ToleranceType"->"Relative","LowModeCutoff"->OptionValue["lowmodecutoff"],"Richardson"->OptionValue["richardson"],"Verbose"->OptionValue["verbose"]];*)
   
@@ -806,14 +806,14 @@ ConvolveLorenzSourcePointParticleGeneric[1, n_Integer, k_Integer, R_, SH_, orbit
   \[Theta]q[q\[Theta]_] := \[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]];
 
   (* Mino-time four-velocities *)
-  urq[qr_] := urpi[(qr-qr0)/\[CapitalUpsilon]r];
-  u\[Theta]q[q\[Theta]_] := u\[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]];
+  urq[qr_] := (rpi[(qr-qr0)/\[CapitalUpsilon]r]^2 + a^2 Cos[\[Theta]pi[(qr-qr0)/\[CapitalUpsilon]r]]^2) urpi[(qr-qr0)/\[CapitalUpsilon]r];
+  u\[Theta]q[q\[Theta]_] := (rpi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]]^2 + a^2 Cos[\[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]]]^2) u\[Theta]pi[(q\[Theta]-q\[Theta]0)/\[CapitalUpsilon]\[Theta]];
 
   integrand[qr_, q\[Theta]_, RF_]:=
    Module[{M=1, \[ScriptM] = m, \[ScriptN] = n, \[ScriptK] = k, c\[Theta], s\[Theta], ul, un, um, umb, r, R0, R1, R2, R3, R4, R5, \[Theta], S0, S1, S2 , S3, S4, S5, Q0, Q1, Q2, Q3, Q4, Q5, \[CapitalDelta], \[CapitalDelta]p, K0, \[Zeta], \[Zeta]b, \[CapitalSigma], drd\[Lambda], d\[Theta]d\[Lambda], pmr, pm\[Theta], \[Chi]r, \[Chi]\[Theta],output},
  
 	{r,\[Theta]} = {rq[qr],\[Theta]q[q\[Theta]]};
-	{drd\[Lambda],d\[Theta]d\[Lambda]} = {(r^2+a^2 Cos[\[Theta]]^2)urq[qr],(r^2+a^2 Cos[\[Theta]]^2)u\[Theta]q[q\[Theta]]};
+	{drd\[Lambda],d\[Theta]d\[Lambda]} = {urq[qr],u\[Theta]q[q\[Theta]]};
 	
 	\[CapitalDelta] = r^2-2 M r+a^2;
 	\[CapitalDelta]p = 2(r-M);
@@ -873,8 +873,8 @@ ConvolveLorenzSourcePointParticleGeneric[1, n_Integer, k_Integer, R_, SH_, orbit
   wpIn = Precision[integrandIn[0, 0]];
   wpUp = Precision[integrandUp[0, 0]];
 
-  \[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn, PrecisionGoal->10, MaxRecursion->100], NIntegrate::precw];
-  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp, PrecisionGoal->10, MaxRecursion->100], NIntegrate::precw];
+  \[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn], NIntegrate::precw];
+  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp], NIntegrate::precw];
   (*\[Alpha]In= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandIn,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->OptionValue["MinRec"],"MaxGrid"->OptionValue["MaxRec"],"Precision"->(8/10)wpIn,"Tolerance"->OptionValue["Tol"],"ToleranceType"->"Relative","LowModeCutoff"->OptionValue["lowmodecutoff"],"Richardson"->OptionValue["richardson"],"Verbose"->OptionValue["verbose"]];
   \[Alpha]Up= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandUp,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->OptionValue["MinRec"],"MaxGrid"->OptionValue["MaxRec"],"Precision"->(8/10)wpIn,"Tolerance"->OptionValue["Tol"],"ToleranceType"->"Relative","LowModeCutoff"->OptionValue["lowmodecutoff"],"Richardson"->OptionValue["richardson"],"Verbose"->OptionValue["verbose"]];*)
   \[Xi] = m(\[CapitalDelta]\[Phi]r[qr0]+\[CapitalDelta]\[Phi]\[Theta][q\[Theta]0]-q\[Phi]0) - \[Omega](\[CapitalDelta]tr[qr0]+\[CapitalDelta]t\[Theta][q\[Theta]0]-qt0) - k q\[Theta]0 - n qr0;
