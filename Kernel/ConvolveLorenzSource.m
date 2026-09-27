@@ -313,8 +313,10 @@ ConvolveLorenzSourcePointParticleEccentric[s:-1, n_Integer, R_, SH_, orbit_] :=
     
   ];
 
-  wpIn = Precision[integrand[0,R["In"]]];
-  wpUp = Precision[integrand[0,R["Up"]]];
+  (* Working precision of the quadrature: that of the inputs.  The integrand itself has lower tracked
+     precision (cancellation between its terms) and using that as the working precision throttled the
+     whole integral to it (e.g. 32-digit spherical-orbit amplitudes were accurate to only 1e-12). *)
+  wpIn = wpUp = Precision[{\[Omega], \[Lambda]}];
 
   \[Alpha]In = 1/(2\[Pi]) Quiet[NIntegrate[integrand[qr,R["In"]], {qr, 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn,MaxRecursion->15], NIntegrate::precw];
   \[Alpha]Up = 1/(2\[Pi]) Quiet[NIntegrate[integrand[qr,R["Up"]], {qr, 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp,MaxRecursion->15], NIntegrate::precw];
@@ -425,8 +427,10 @@ ConvolveLorenzSourcePointParticleSpherical[s:-1, k_Integer, R_, SH_, orbit_] :=
 	output
   ];
 
-  wpIn = Precision[integrand[0, {RIn, dRIn}]];
-  wpUp = Precision[integrand[0, {RUp, dRUp}]];
+  (* Working precision of the quadrature: that of the inputs.  The integrand itself has lower tracked
+     precision (cancellation between its terms) and using that as the working precision throttled the
+     whole integral to it (e.g. 32-digit spherical-orbit amplitudes were accurate to only 1e-12). *)
+  wpIn = wpUp = Precision[{\[Omega], \[Lambda]}];
 
   \[Alpha]In = 1/(2\[Pi]) Quiet[NIntegrate[integrand[q\[Theta], {RIn, dRIn}], {q\[Theta], 0,2 \[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn], NIntegrate::precw];
   \[Alpha]Up = 1/(2\[Pi]) Quiet[NIntegrate[integrand[q\[Theta], {RUp, dRUp}], {q\[Theta], 0,2 \[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp], NIntegrate::precw];
@@ -530,8 +534,10 @@ ConvolveLorenzSourcePointParticleGeneric[-1, n_Integer, k_Integer, R_, SH_, orbi
   integrandIn[qr_, q\[Theta]_] := integrand[qr,q\[Theta],R["In"]];
   integrandUp[qr_, q\[Theta]_] := integrand[qr,q\[Theta],R["Up"]];
 
-  wpIn = Precision[integrandIn[0, 0]];
-  wpUp = Precision[integrandUp[0, 0]];
+  (* Working precision of the quadrature: that of the inputs.  The integrand itself has lower tracked
+     precision (cancellation between its terms) and using that as the working precision throttled the
+     whole integral to it (e.g. 32-digit spherical-orbit amplitudes were accurate to only 1e-12). *)
+  wpIn = wpUp = Precision[{\[Omega], \[Lambda]}];
 
   \[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn], NIntegrate::precw];
   \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp], NIntegrate::precw];
@@ -649,8 +655,10 @@ ConvolveLorenzSourcePointParticleEccentric[s:1, n_Integer, R_, SH_, orbit_] :=
     
   ];
 
-  wpIn = Precision[integrand[0,R["In"]]];
-  wpUp = Precision[integrand[0,R["Up"]]];
+  (* Working precision of the quadrature: that of the inputs.  The integrand itself has lower tracked
+     precision (cancellation between its terms) and using that as the working precision throttled the
+     whole integral to it (e.g. 32-digit spherical-orbit amplitudes were accurate to only 1e-12). *)
+  wpIn = wpUp = Precision[{\[Omega], \[Lambda]}];
 
   \[Alpha]In = 1/(2\[Pi]) Quiet[NIntegrate[integrand[qr,R["In"]], {qr, 0,2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn,MaxRecursion->15], NIntegrate::precw];
   \[Alpha]Up = 1/(2\[Pi]) Quiet[NIntegrate[integrand[qr,R["Up"]], {qr, 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp,MaxRecursion->15], NIntegrate::precw];
@@ -764,8 +772,10 @@ ConvolveLorenzSourcePointParticleSpherical[s:1, k_Integer, R_, SH_, orbit_] :=
 	output
   ];
 
-  wpIn = Precision[integrand[0, {RIn, dRIn}]];
-  wpUp = Precision[integrand[0, {RUp, dRUp}]];
+  (* Working precision of the quadrature: that of the inputs.  The integrand itself has lower tracked
+     precision (cancellation between its terms) and using that as the working precision throttled the
+     whole integral to it (e.g. 32-digit spherical-orbit amplitudes were accurate to only 1e-12). *)
+  wpIn = wpUp = Precision[{\[Omega], \[Lambda]}];
 
   \[Alpha]In = 1/(2\[Pi]) Quiet[NIntegrate[integrand[q\[Theta], {RIn, dRIn}], {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn], NIntegrate::precw];
   \[Alpha]Up = 1/(2\[Pi]) Quiet[NIntegrate[integrand[q\[Theta], {RUp, dRUp}], {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp], NIntegrate::precw];
@@ -870,8 +880,10 @@ ConvolveLorenzSourcePointParticleGeneric[1, n_Integer, k_Integer, R_, SH_, orbit
   integrandIn[qr_, q\[Theta]_] := integrand[qr,q\[Theta],R["In"]];
   integrandUp[qr_, q\[Theta]_] := integrand[qr,q\[Theta],R["Up"]];
 
-  wpIn = Precision[integrandIn[0, 0]];
-  wpUp = Precision[integrandUp[0, 0]];
+  (* Working precision of the quadrature: that of the inputs.  The integrand itself has lower tracked
+     precision (cancellation between its terms) and using that as the working precision throttled the
+     whole integral to it (e.g. 32-digit spherical-orbit amplitudes were accurate to only 1e-12). *)
+  wpIn = wpUp = Precision[{\[Omega], \[Lambda]}];
 
   \[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn], NIntegrate::precw];
   \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp], NIntegrate::precw];
@@ -988,8 +1000,10 @@ ConvolveLorenzSourcePointParticleEccentric[s:0, n_Integer, R_, SH_, orbit_] :=
     
   ];
 
-  wpIn = Precision[integrand[0,R["In"]]];
-  wpUp = Precision[integrand[0,R["Up"]]];
+  (* Working precision of the quadrature: that of the inputs.  The integrand itself has lower tracked
+     precision (cancellation between its terms) and using that as the working precision throttled the
+     whole integral to it (e.g. 32-digit spherical-orbit amplitudes were accurate to only 1e-12). *)
+  wpIn = wpUp = Precision[{\[Omega], \[Lambda]}];
 
   \[Alpha]In = 1/(2\[Pi]) Quiet[NIntegrate[integrand[qr,R["In"]], {qr, 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn,MaxRecursion->15], NIntegrate::precw];
   \[Alpha]Up = 1/(2\[Pi]) Quiet[NIntegrate[integrand[qr,R["Up"]], {qr, 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp,MaxRecursion->15], NIntegrate::precw];
@@ -1100,8 +1114,10 @@ ConvolveLorenzSourcePointParticleSpherical[s:0, k_Integer, R_, SH_, orbit_] :=
 	output
   ];
 
-  wpIn = Precision[integrand[0, {RIn, dRIn}]];
-  wpUp = Precision[integrand[0, {RUp, dRUp}]];
+  (* Working precision of the quadrature: that of the inputs.  The integrand itself has lower tracked
+     precision (cancellation between its terms) and using that as the working precision throttled the
+     whole integral to it (e.g. 32-digit spherical-orbit amplitudes were accurate to only 1e-12). *)
+  wpIn = wpUp = Precision[{\[Omega], \[Lambda]}];
 
   \[Alpha]In = 1/(2\[Pi]) Quiet[NIntegrate[integrand[q\[Theta], {RIn, dRIn}], {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn], NIntegrate::precw];
   \[Alpha]Up = 1/(2\[Pi]) Quiet[NIntegrate[integrand[q\[Theta], {RUp, dRUp}], {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp], NIntegrate::precw];
@@ -1222,8 +1238,10 @@ ConvolveLorenzSourcePointParticleGeneric[0, n_Integer, k_Integer, R_, SH_, orbit
   integrandIn[qr_, q\[Theta]_] := integrand[qr,q\[Theta],R["In"]];
   integrandUp[qr_, q\[Theta]_] := integrand[qr,q\[Theta],R["Up"]];
   
-  wpIn = Precision[integrandIn[0, 0]];
-  wpUp = Precision[integrandUp[0, 0]];
+  (* Working precision of the quadrature: that of the inputs.  The integrand itself has lower tracked
+     precision (cancellation between its terms) and using that as the working precision throttled the
+     whole integral to it (e.g. 32-digit spherical-orbit amplitudes were accurate to only 1e-12). *)
+  wpIn = wpUp = Precision[{\[Omega], \[Lambda]}];
   (*Print[AbsoluteTiming[integrandUp[0, 0]]];
   Print[AbsoluteTiming[integrandIn[0, 0]]];
   Print[Precision[R["In"][p]]];
@@ -1330,8 +1348,10 @@ ConvolveLorenzSourcePointParticleGeneric[0, n_Integer, k_Integer, R_, SH_, orbit
   integrandIn[qr_, q\[Theta]_] := integrand[qr,q\[Theta],R["In"]];
   integrandUp[qr_, q\[Theta]_] := integrand[qr,q\[Theta],R["Up"]];
   
-  wpIn = Precision[integrandIn[0, 0]];
-  wpUp = Precision[integrandUp[0, 0]];
+  (* Working precision of the quadrature: that of the inputs.  The integrand itself has lower tracked
+     precision (cancellation between its terms) and using that as the working precision throttled the
+     whole integral to it (e.g. 32-digit spherical-orbit amplitudes were accurate to only 1e-12). *)
+  wpIn = wpUp = Precision[{\[Omega], \[Lambda]}];
 	Print[Precision[R["In"][p]]];
 	Print[Precision[R["Up"][p]]];
 	Print[wpIn];
