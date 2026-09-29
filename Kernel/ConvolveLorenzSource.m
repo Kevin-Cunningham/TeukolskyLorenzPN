@@ -13,7 +13,8 @@
 
 
 BeginPackage["Teukolsky`ConvolveLorenzSource`",
-  {"KerrGeodesics`",
+  {"Teukolsky`",
+   "KerrGeodesics`",
    "KerrGeodesics`OrbitalFrequencies`",
    "Teukolsky`ConvolveSource`"}
 ];

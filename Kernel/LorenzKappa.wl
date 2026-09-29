@@ -5,7 +5,8 @@
 
 
 BeginPackage["Teukolsky`LorenzKappa`",
-	{"Teukolsky`TeukolskyMode`",
+	{"Teukolsky`",
+	 "Teukolsky`TeukolskyMode`",
 	"Teukolsky`TeukolskyRadial`",
 	 "Teukolsky`ConvolveSource`",
 	 "Teukolsky`ConvolveLorenzSource`",
