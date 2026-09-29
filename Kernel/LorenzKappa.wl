@@ -737,7 +737,7 @@ hSumNew = Sum[\[Delta]^i dh[i],{i,0,n}];
   ];*)
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Source Convolution*)
 
 
@@ -1291,7 +1291,7 @@ Options[\[Kappa]ParticularSolution] = {"Domain" -> Automatic,"SphericalTerms"->A
   "HomogeneousRadialFunctions" -> <|"Up"->(Evaluate[hUp[#]]&), "In"->(Evaluate[hIn[#]]&)|>,
   "HomogeneousRadialFunctionDerivatives" -> <|"Up"->(Evaluate[dhUp[#]]&), "In"->(Evaluate[dhIn[#]]&)|>,
   "\[Gamma]"->\[Gamma],
-  "Amplitudes"->If[OptionValue["Chi"],<|"\[ScriptCapitalI]"->ZI,"\[ScriptCapitalH]"->ZH,"\[Chi]"-><|"\[ScriptCapitalI]"->Z\[Chi]I,"\[ScriptCapitalH]"->Z\[Chi]H|>|>,<|"\[ScriptCapitalI]"->ZI,"\[ScriptCapitalH]"->ZH,"\[Chi]"-><|"\[ScriptCapitalI]"->0,"\[ScriptCapitalH]"->0|>|>],
+  "Amplitudes"->If[OptionValue["Chi"],<|"\[ScriptCapitalI]"->ZI,"\[ScriptCapitalH]"->ZH,"\[Chi]"-><|"\[ScriptCapitalI]"->Z\[Chi]I,"\[ScriptCapitalH]"->Z\[Chi]H|>,"\[Kappa]"-><|"\[ScriptCapitalI]"->Z\[Kappa]I,"\[ScriptCapitalH]"->Z\[Kappa]H|>|>,<|"\[ScriptCapitalI]"->ZI,"\[ScriptCapitalH]"->ZH,"\[Chi]"-><|"\[ScriptCapitalI]"->0,"\[ScriptCapitalH]"->0|>,"\[Kappa]"-><|"\[ScriptCapitalI]"->Z\[Kappa]I,"\[ScriptCapitalH]"->Z\[Kappa]H|>|>],
   "Grid"-><|"Up"->PUp["Grid"],"Up"->PIn["Grid"]|>,
   "BoundaryLocations"-><|"In"->r\[ScriptCapitalH],"Up"->r\[ScriptCapitalI]|>,
   "NewAmps"->{Z\[Kappa]I,Z\[Kappa]H},
@@ -1428,7 +1428,7 @@ Z hn/.{h[r0]->hr,h'[r0]->dhr,r0->r}
 ];
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Schwarzchild scattering kappa*)
 
 
