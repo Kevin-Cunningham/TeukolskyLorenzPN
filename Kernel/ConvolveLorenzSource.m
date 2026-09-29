@@ -1,8 +1,5 @@
 (* ::Package:: *)
 
-ghio
-
-
 (* ::Title:: *)
 (*Convolve Lorenz Gauge Teukolsky Sources*)
 
@@ -59,7 +56,7 @@ wronskian[RIn_] := Module[{W, l, m, a, \[Omega]},
 ];
 
 
-(* ::Subsection:: *)
+(* ::Subsection::Closed:: *)
 (*Spec Integrators*)
 
 
@@ -76,6 +73,75 @@ integral=(2 Pi)^2*Mean[Flatten[values]];
 Clear[xGrid,yGrid,values];
 integral
 ]
+
+
+(* ::Subsection::Closed:: *)
+(*FFT integrator*)
+
+
+ClearAll[AdaptiveFourier2DIntegrate];
+
+Options[AdaptiveFourier2DIntegrate]={"InitialGrid"->32,"MaxGrid"->512,"Precision"->80,"Tolerance"->10^-20,"ToleranceType"->"Relative","Richardson"->True,"Verbose"->False,"LowModeCutoff"->1/4,"StagnationThreshold"->Automatic,"MaxStagnationSteps"->2,"MinimumPrecision"->16};
+
+AdaptiveFourier2DIntegrate[f_,{x_,0,2 Pi},{y_,0,2 Pi},opts:OptionsPattern[]]:=Module[{Nx=OptionValue["InitialGrid"],Ny=OptionValue["InitialGrid"],maxGrid=OptionValue["MaxGrid"],wp=OptionValue["Precision"],tol=SetPrecision[OptionValue["Tolerance"],OptionValue["Precision"]],tolType=OptionValue["ToleranceType"],useRichardson=OptionValue["Richardson"],verbose=OptionValue["Verbose"],lowFrac=SetPrecision[OptionValue["LowModeCutoff"],OptionValue["Precision"]],maxStag=OptionValue["MaxStagnationSteps"],minPrec=OptionValue["MinimumPrecision"],stagnationTol,vals,spec,envelopeSpec,oscillatorySpec,I,I1,I2,finalI,signalEnergy,tailEnergy,errorMeasure,prevI=None,stagnationCount=0,currentPrecision,makeGrid,evaluate,precisionSafeFourier,antiAliasingCorrection,envelopeOscSplit,integralFromSpec},stagnationTol=Replace[OptionValue["StagnationThreshold"],Automatic:>SetPrecision[10^(-Floor[wp/2]),wp]];
+(* ======================================================*)(*Precision-safe periodic grid*)(* ======================================================*)makeGrid[nx_,ny_]:=Table[{SetPrecision[2 Pi i/nx,wp],SetPrecision[2 Pi j/ny,wp]},{i,0,nx-1},{j,0,ny-1}];
+(* ======================================================*)(*Precision-safe evaluator*)(* ======================================================*)evaluate[nx_,ny_]:=Module[{g},g=makeGrid[nx,ny];
+Table[Block[{xx,yy,val},xx=g[[i,j,1]];
+yy=g[[i,j,2]];
+val=f[xx,yy];
+SetPrecision[val,wp]],{i,nx},{j,ny}]];
+(* ======================================================*)(*Precision-safe Fourier transform*)(* ======================================================*)precisionSafeFourier[array_]:=N[Fourier[SetPrecision[array,wp],FourierParameters->{1,-1}],wp];
+(* ======================================================*)(*Precision-safe anti-aliasing*)(* ======================================================*)antiAliasingCorrection[sp_]:=Module[{nx,ny,corrected,scale},nx=Length[sp];
+ny=Length[First[sp]];
+corrected=sp;
+scale=SetPrecision[0.15,wp];
+Do[corrected[[i,j]]*=Exp[-((SetPrecision[i-nx/2,wp]^2+SetPrecision[j-ny/2,wp]^2)/(scale SetPrecision[nx^2,wp]))],{i,nx},{j,ny}];
+corrected];
+(* ======================================================*)(*Envelope/oscillation decomposition*)(* ======================================================*)envelopeOscSplit[sp_]:=Module[{nx,ny,lx,ly},nx=Length[sp];
+ny=Length[First[sp]];
+lx=Floor[lowFrac nx];
+ly=Floor[lowFrac ny];
+envelopeSpec=ConstantArray[0,{nx,ny}];
+oscillatorySpec=ConstantArray[0,{nx,ny}];
+Do[If[i<=lx||i>nx-lx||j<=ly||j>ny-ly,envelopeSpec[[i,j]]=sp[[i,j]],oscillatorySpec[[i,j]]=sp[[i,j]]],{i,nx},{j,ny}];
+{envelopeSpec,oscillatorySpec}];
+(* ======================================================*)(*Integral from DC Fourier mode*)(* ======================================================*)integralFromSpec[sp_]:=SetPrecision[(2 Pi)^2 sp[[1,1]]/(Length[sp] Length[First[sp]]),wp];
+(* ======================================================*)(*Main adaptive loop*)(* ======================================================*)While[Nx<=maxGrid&&Ny<=maxGrid,If[verbose,Print["Grid: ",Nx," x ",Ny]];
+vals=evaluate[Nx,Ny];
+currentPrecision=Min[Precision/@Flatten[vals]];
+If[verbose,Print["Integrand precision: ",currentPrecision]];
+If[currentPrecision<minPrec,If[verbose,Print["Stopping: integrand precision collapse"]];
+Return[$Failed];];
+spec=precisionSafeFourier[vals];
+spec=antiAliasingCorrection[spec];
+{envelopeSpec,oscillatorySpec}=envelopeOscSplit[spec];
+I=integralFromSpec[spec];
+currentPrecision=Precision[I];
+If[verbose,Print["Integral precision: ",currentPrecision]];
+If[currentPrecision<minPrec,If[verbose,Print["Stopping: integral precision collapse"]];
+Return[I];];
+signalEnergy=SetPrecision[Total[Abs[Flatten[spec]]^2],wp];
+tailEnergy=SetPrecision[Total[Abs[Flatten[oscillatorySpec]]^2],wp];
+errorMeasure=Switch[tolType,"Absolute",tailEnergy,"Relative",tailEnergy/signalEnergy,_,tailEnergy/signalEnergy];
+If[verbose,Print["Error measure: ",errorMeasure]];
+(* ==============================================*)(*Stagnation detection*)(* ==============================================*)If[prevI=!=None,If[Abs[I-prevI]<stagnationTol,stagnationCount++,stagnationCount=0];];
+If[stagnationCount>=maxStag,If[verbose,Print["Stopping: stagnation detected"]];
+Break[];];
+prevI=I;
+(* ==============================================*)(*Convergence test*)(* ==============================================*)If[errorMeasure<tol,If[verbose,Print["Converged"]];
+Break[];];
+(* ==============================================*)(*Adaptive refinement*)(* ==============================================*)If[Total[Abs[Flatten[oscillatorySpec]]]>Total[Abs[Flatten[envelopeSpec]]],Nx=Min[2 Nx,maxGrid];
+Ny=Min[2 Ny,maxGrid],Nx=Min[Floor[1.5 Nx],maxGrid];
+Ny=Min[Floor[1.5 Ny],maxGrid]];];
+(* ======================================================*)(*Richardson extrapolation*)(* ======================================================*)finalI=I;
+If[useRichardson&&Nx/2>=OptionValue["InitialGrid"],vals=evaluate[Nx/2,Ny/2];
+spec=precisionSafeFourier[vals];
+I1=integralFromSpec[spec];
+vals=evaluate[Nx,Ny];
+spec=precisionSafeFourier[vals];
+I2=integralFromSpec[spec];
+finalI=SetPrecision[(4 I2-I1)/3,wp];];
+finalI]
 
 
 (* ::Subsection::Closed:: *)
@@ -427,8 +493,10 @@ ConvolveLorenzSourcePointParticleGeneric[-1, n_Integer, k_Integer, R_, SH_, orbi
   wpIn = Precision[integrandIn[0, 0]];
   wpUp = Precision[integrandUp[0, 0]];
 
-  \[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn, MaxRecursion->\[Infinity]], NIntegrate::precw];
-  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp, MaxRecursion->\[Infinity]], NIntegrate::precw];
+  (*\[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn, PrecisionGoal->16, MaxRecursion->1000], NIntegrate::precw];
+  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp, PrecisionGoal->16, MaxRecursion->1000], NIntegrate::precw];*)
+  \[Alpha]In= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandIn,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->64,"MaxGrid"->512,"Precision"->(8/10)wpIn,"Tolerance"->10^-16,"ToleranceType"->"Relative","LowModeCutoff"->1/3,"Richardson"->True,"Verbose"->True];
+  \[Alpha]Up= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandUp,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->64,"MaxGrid"->512,"Precision"->(8/10)wpUp,"Tolerance"->10^-16,"ToleranceType"->"Relative","LowModeCutoff"->1/3,"Richardson"->True,"Verbose"->True];
   
   \[Xi] = m(\[CapitalDelta]\[Phi]r[qr0]+\[CapitalDelta]\[Phi]\[Theta][q\[Theta]0]-q\[Phi]0) - \[Omega](\[CapitalDelta]tr[qr0]+\[CapitalDelta]t\[Theta][q\[Theta]0]-qt0) - k q\[Theta]0 - n qr0;
 
@@ -765,8 +833,10 @@ ConvolveLorenzSourcePointParticleGeneric[1, n_Integer, k_Integer, R_, SH_, orbit
   wpIn = Precision[integrandIn[0, 0]];
   wpUp = Precision[integrandUp[0, 0]];
 
-  \[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn, MaxRecursion->\[Infinity]], NIntegrate::precw];
-  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp, MaxRecursion->\[Infinity]], NIntegrate::precw];
+  (*\[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn, PrecisionGoal->16, MaxRecursion->1000], NIntegrate::precw];
+  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp, PrecisionGoal->16, MaxRecursion->1000], NIntegrate::precw];*)
+  \[Alpha]In= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandIn,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->64,"MaxGrid"->512,"Precision"->(8/10)wpIn,"Tolerance"->10^-16,"ToleranceType"->"Relative","LowModeCutoff"->1/3,"Richardson"->True,"Verbose"->True];
+  \[Alpha]Up= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandUp,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->64,"MaxGrid"->512,"Precision"->(8/10)wpUp,"Tolerance"->10^-16,"ToleranceType"->"Relative","LowModeCutoff"->1/3,"Richardson"->True,"Verbose"->True];
   
   \[Xi] = m(\[CapitalDelta]\[Phi]r[qr0]+\[CapitalDelta]\[Phi]\[Theta][q\[Theta]0]-q\[Phi]0) - \[Omega](\[CapitalDelta]tr[qr0]+\[CapitalDelta]t\[Theta][q\[Theta]0]-qt0) - k q\[Theta]0 - n qr0;
 
@@ -1121,8 +1191,10 @@ ConvolveLorenzSourcePointParticleGeneric[0, n_Integer, k_Integer, R_, SH_, orbit
   Print[Precision[R["Up"][p]]];
   Print[wpIn];
   Print[wpUp];
-  \[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn, AccuracyGoal->16, MaxRecursion->1000], NIntegrate::precw];
-  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp, AccuracyGoal->16, MaxRecursion->1000], NIntegrate::precw];
+  (*\[Alpha]In = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandIn[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpIn(*, PrecisionGoal->16, MaxRecursion->1000*),MaxRecursion->20], NIntegrate::precw];
+  \[Alpha]Up = 1/(2\[Pi])^2 Quiet[NIntegrate[integrandUp[qr, q\[Theta]], {qr, 0, 2\[Pi]}, {q\[Theta], 0, 2\[Pi]}, Method -> {"Trapezoidal", "SymbolicProcessing"->0}, WorkingPrecision -> wpUp(*, PrecisionGoal->16, MaxRecursion->1000*),MaxRecursion->20], NIntegrate::precw];*)
+  \[Alpha]In= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandIn,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->64,"MaxGrid"->512,"Precision"->(8/10)wpIn,"Tolerance"->10^-16,"ToleranceType"->"Relative","LowModeCutoff"->1/3,"Richardson"->True,"Verbose"->True];
+  \[Alpha]Up= 1/(2\[Pi])^2 AdaptiveFourier2DIntegrate[integrandUp,{qr,0,2 Pi},{q\[Theta],0,2 Pi},"InitialGrid"->64,"MaxGrid"->512,"Precision"->(8/10)wpUp,"Tolerance"->10^-16,"ToleranceType"->"Relative","LowModeCutoff"->1/3,"Richardson"->True,"Verbose"->True];
   
   \[Xi] = m(\[CapitalDelta]\[Phi]r[qr0]+\[CapitalDelta]\[Phi]\[Theta][q\[Theta]0]-q\[Phi]0) - \[Omega](\[CapitalDelta]tr[qr0]+\[CapitalDelta]t\[Theta][q\[Theta]0]-qt0) - k q\[Theta]0 - n qr0;
 
