@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    - The MST messages are attached to the master package's radial-function symbol, looked up when first needed: for ReggeWheeler, whose symbol lives in a sub-context, a second, shadowing ReggeWheeler`ReggeWheelerRadialFunction was created at load time.
    - Reloading the package (Get["Teukolsky`"] after Needs) failed with dozens of Set::write messages and kept stale definitions, because the old-context aliases captured the sub-packages' names; they are now removed before a reload.
    - |a| >= 1 is rejected with TeukolskyRadial::spin (it hung, or hit $RecursionLimit). With lowered goals at machine precision the accuracy warning follows the goals. Unknown Method sub-options are reported together with misplaced ones, and an invalid "BoundaryData" is rejected. The reference page describes the default method and the "WronskianCheck" option correctly.
+ - The massless nu used to seed the massive MST root find (and hence KappaPointParticleMode with "BoundaryCondition" -> "MST") was computed with machine-precision parameters when the inputs were machine numbers, since N[x, 40] does not raise the precision of an inexact number. This triggered RenormalizedAngularMomentum::precision; the seed parameters are now set to 40 digits with SetPrecision.
 
 ### Added
  - Teukolsky`MassiveMST` (Kernel/MassiveMST.wl): MST series for the s = 0 radial equation of a massive scalar field, R h - mu^2 r^2 h = 0, with the separation constant lambda treated as a free parameter:
@@ -79,10 +80,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    - At machine precision, ConvolveLorenzSource::cancel warns when an amplitude is dominated by rounding (e.g. high-harmonic modes, whose integrals cancel to ~1e-18 of the size of their terms, need ~24-digit input); refinement stops with ConvolveLorenzSource::stag when the change no longer decreases.
    - Tests/GenericLorenzChecks.wls.
 
+ - Supplied amplitudes ("Amplitudes" -> <|"In" -> ..., "Up" -> ...|>) are taken in the convention of this version's "UnscaledAmplitudes", in which the MST "In" amplitudes are divided by Gamma(1 - s - 2 I epsilon_+) (see the "In" normalisation entry); amplitudes saved from an earlier version must be converted before they are passed to the MST method. With "Amplitudes" -> False the solutions keep the normalisation of the method: unit transmission for the numerical integration from series boundary data (the default at machine precision), the native MST normalisation for the MST method; previously every method gave its native normalisation.
+
 ### Removed
  - From LorenzKappa.wl: the superseded integrator and boundary-condition code (KappaBCs, KappaBCsPade and the redundant circular/eccentric variants), KappaMode, the unfinished (l, j) \[Kappa]PointParticleMode functions, and \[Kappa]SchwarzschildSolution (unreachable from outside the package). They remain in LorenzKappa_dev.wl.
-
- - Supplied amplitudes ("Amplitudes" -> <|"In" -> ..., "Up" -> ...|>) are taken in the convention of this version's "UnscaledAmplitudes", in which the MST "In" amplitudes are divided by Gamma(1 - s - 2 I epsilon_+) (see the "In" normalisation entry); amplitudes saved from an earlier version must be converted before they are passed to the MST method. With "Amplitudes" -> False the solutions keep the normalisation of the method: unit transmission for the numerical integration from series boundary data (the default at machine precision), the native MST normalisation for the MST method; previously every method gave its native normalisation.
 
 ### Known limitations
  - At small complex frequencies, where nu is close to an integer (for l = 8 roughly |Re omega| < |Im omega| < 0.025, a region that widens with l), the MST coefficients can converge to the wrong solution of their recurrence below about 56 digits. At 32 digits the Wronskian check repairs this; at machine precision its retries may not, and the result is flagged with TeukolskyRadial::acc (TeukolskyRadial[0, 12, 0, 0.5, 0.01 - 0.02 I]). The released version returned Indeterminate there. A higher WorkingPrecision gives the right result.
@@ -108,7 +109,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
  - Various numerical corner cases addressed
-
 
 ## [1.0.0] - 2022-09-17
 
@@ -151,7 +151,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
  - Fixed Flux calculation when omega = 0.
  - Fixed problem with inclination <0.
 
-
 ## [0.3.0] - 2020-09-14
 
 ### Added
@@ -168,7 +167,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
    - The "In" solutions were not consistent with their values for small non-zero omega.
  - Fixed several memory leaks.
  - Fixed a problem where loading the package with Needs would generate an error message.
-
 
 ## [0.2.0] - 2020-05-24
 

@@ -105,7 +105,7 @@ MassiveRenormalizedAngularMomentum[m_, a_, w_, lam_, mu2_, nu0_, OptionsPattern[
 
 
 (* nu seed: the repo's massless nu if the Teukolsky package is loaded, else supplied via "Nu". *)
-nuSeed[l_, m_, a_, w_, lam_, Automatic] := Symbol["Teukolsky`MST`RenormalizedAngularMomentum`RenormalizedAngularMomentum"][0, l, m, N[a, 40], N[w, 40], N[lam, 40]];
+nuSeed[l_, m_, a_, w_, lam_, Automatic] := Symbol["Teukolsky`MST`RenormalizedAngularMomentum`RenormalizedAngularMomentum"][0, l, m, SetPrecision[a, 40], SetPrecision[w, 40], SetPrecision[lam, 40]];
 nuSeed[l_, m_, a_, w_, lam_, nu0_] := nu0;
 
 MassiveMSTIn[l_Integer, m_Integer, a_, w_, lam_, mu2_, opts : OptionsPattern[]] :=
