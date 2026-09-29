@@ -35,6 +35,8 @@ ConvolveLorenzSource::todo = "This calculation has not been implemented yet. Try
 ConvolveLorenzSource::nconv = "Generic-orbit source integral not converged on the maximum grid `1`; last relative change `2`.";
 ConvolveLorenzSource::method = "Unknown Method `1` for the generic-orbit source integrals; use \"Separated\", \"Folded\" or \"NIntegrate\".";
 ConvolveLorenzSource::stale = "The separated coefficient table `1` was built from a different generic-orbit integrand; rebuild it with Tools/BuildGenericLorenzTables.wls. Using Method -> \"Folded\".";
+ConvolveLorenzSource::cancel = "The generic-orbit source integral `1` cancels to `2` of the size of its terms, leaving only about `3` significant digits at machine precision; use higher-precision input.";
+ConvolveLorenzSource::stag = "Generic-orbit source integral: refinement stopped at grid `1` because the change no longer decreases (relative change `2`); the result is limited by rounding.";
 ConvolveLorenzSource::notable = "The separated coefficient table `1` was not found; using Method -> \"Folded\".";
 
 
@@ -1528,8 +1530,17 @@ genericAmplitudes[s_, n_, k_, d_, {alphaIn_, alphaUp_}] := Module[{xi, pref},
 
 genericWP[d_, wpOpt_] := Replace[wpOpt, Automatic :> Precision[{d["w"], d["lam"]}]];
 
-(* relative change, but not below the rounding level 10^(2 - wp) of the mean |integrand| *)
-genericRelChange[x_, y_, mag_, wpNum_, tol_] := Max[Abs[x - y]/MapThread[Max, {Abs[x], {1, 1} mag 10^(2 - wpNum)/tol}]];
+(* relative change, but not below the rounding level 10^(2 - wp) of the mean |integrand| {In, Up} *)
+genericRelChange[x_, y_, mag_List, wpNum_, tol_] := Max[Abs[x - y]/MapThread[Max, {Abs[x], mag 10^(2 - wpNum)/tol}]];
+
+(* At machine precision, warn when the result is dominated by rounding: bound = size of the terms summed (a bound on the
+   accumulated rounding / eps).  Not used at arbitrary precision, where the bignum arithmetic carries whole machine words
+   beyond the nominal precision, so that the rounding is far below eps * bound. *)
+genericCheckCancellation[res_List, bound_List, MachinePrecision] := Module[{digits},
+  digits = MapThread[If[#2 == 0, $MachinePrecision, $MachinePrecision + Log10[Abs[#1]/#2]] &, {res, bound}];
+  MapThread[If[#3 < 4, Message[ConvolveLorenzSource::cancel, #1, ScientificForm[N[Abs[#2]/#4, 2]], Max[0, Round[#3]]]] &,
+   {{"In", "Up"}, res, digits, bound}];];
+genericCheckCancellation[___] := Null;
 
 
 (* ::Subsection::Closed:: *)
@@ -1540,7 +1551,7 @@ Options[genericFolded] = {"InitialGrid" -> 16, "MaxGrid" -> 1024, "Tolerance" ->
 
 genericFolded[s_, n_, k_, R_, SH_, orbit_, opts_List] := genericFolded[s, n, k, R, SH, orbit, Sequence @@ opts];
 genericFolded[s_, n_, k_, R_, SH_, orbit_, OptionsPattern[]] :=
- Module[{d = genericOrbitData[R, orbit], wp, wpNum, machine, tol, fn, rS, tS, cache, sums, NN, prev = None, cur, mag, relchg = Infinity, res},
+ Module[{d = genericOrbitData[R, orbit], wp, wpNum, machine, tol, fn, rS, tS, cache, sums, NN, prev = None, cur, mag, relchg = Infinity, lastchg = Infinity, res},
   wp = genericWP[d, OptionValue["WorkingPrecision"]];
   machine = (wp === MachinePrecision); wpNum = If[machine, $MachinePrecision, wp];
   tol = Replace[OptionValue["Tolerance"], Automatic :> If[machine, 10^-12, 10^(2 - wpNum)]];
@@ -1549,7 +1560,7 @@ genericFolded[s_, n_, k_, R_, SH_, orbit_, OptionsPattern[]] :=
   rS[q_] := rS[q] = genericRSide[d, R, n, wp, q];
   tS[q_] := tS[q] = genericThSide[d, SH, k, wp, q];
   (* folded trapezoidal sums {Sum F_In e^(i chi), Sum F_Up e^(i chi)}/NN^2 over the NN x NN grid *)
-  sums[NN_] := Module[{qs = Table[2 Pi j/NN, {j, 0, NN/2}], wts, new, vals, tot = {0, 0}, magAcc = 0},
+  sums[NN_] := Module[{qs = Table[2 Pi j/NN, {j, 0, NN/2}], wts, new, vals, tot = {0, 0}, magAcc = {0, 0}},
     wts = ReplacePart[ConstantArray[1, NN/2 + 1], {{1} -> 1/2, {-1} -> 1/2}];
     new = Select[Tuples[{qs, qs}], !KeyExistsQ[cache, #] &];
     If[new =!= {},
@@ -1567,18 +1578,21 @@ genericFolded[s_, n_, k_, R_, SH_, orbit_, OptionsPattern[]] :=
          {cr[[1]] ct[[1]], ur cr[[2]] ct[[1]], ut cr[[1]] ct[[2]], ur^2 cr[[1]] ct[[1]], ur ut cr[[2]] ct[[2]], ut^2 cr[[1]] ct[[1]]}];
        g0 = P[[1 ;; 6]] . mon; g1 = P[[7 ;; 12]] . mon;
        x = wts[[i]] wts[[j]] {rv[[3]] g0 + rv[[4]] g1, rv[[5]] g0 + rv[[6]] g1};
-       tot += x; magAcc += Abs[x[[1]]]],
+       tot += x; magAcc += Abs[x]],
       {i, NN/2 + 1}, {j, NN/2 + 1}]];
     mag = magAcc/NN^2;
     tot/NN^2];
   NN = OptionValue["InitialGrid"];
   While[True,
    cur = sums[NN];
-   If[prev =!= None, relchg = genericRelChange[cur, prev, mag, wpNum, tol]];
+   If[prev =!= None, lastchg = relchg; relchg = genericRelChange[cur, prev, mag, wpNum, tol]];
    If[OptionValue["Verbose"], Print["Folded: N = ", NN, ", relative change ", N[relchg, 3]]];
    If[relchg < tol || 2 NN > OptionValue["MaxGrid"], Break[]];
+   (* the trapezoidal rule converges spectrally: a change that stops decreasing is rounding *)
+   If[NN >= 64 && lastchg < Infinity && relchg > lastchg/2, Message[ConvolveLorenzSource::stag, NN, N[relchg, 3]]; relchg = 0; Break[]];
    prev = cur; NN *= 2];
   If[relchg >= tol, Message[ConvolveLorenzSource::nconv, NN, N[relchg, 3]]];
+  genericCheckCancellation[cur, mag, wp];
   res = genericAmplitudes[s, n, k, d, cur];
   Clear[rS, tS, sums];
   res]
@@ -1661,7 +1675,7 @@ Options[genericSeparated] = {"InitialGrid" -> 16, "MaxGrid" -> 1024, "Tolerance"
 genericSeparated[s_, n_, k_, R_, SH_, orbit_, opts_List] := genericSeparated[s, n, k, R, SH, orbit, Sequence @@ opts];
 genericSeparated[s_, n_, k_, R_, SH_, orbit_, OptionsPattern[]] :=
  Module[{d = genericOrbitData[R, orbit], kernels, rlabels, tlabels, index, coefFn, wp, wpNum, machine, tol, N0, maxLev, aw, w, mm,
-   coefVals, Cmat, levelQ, wt, frLevel, gtLevel, block, total, est, relerr, Ir = 0, It = 0, cur, er, et, result, verbose = OptionValue["Verbose"], res},
+   coefVals, Cmat, levelQ, wt, frLevel, gtLevel, block, total, est, floor, relerr, Ir = 0, It = 0, cur, er = Infinity, et = Infinity, erPrev, etPrev, result, verbose = OptionValue["Verbose"], res},
   {kernels, rlabels, tlabels, index, coefFn} = genericSepData[s];
   wp = genericWP[d, OptionValue["WorkingPrecision"]];
   machine = (wp === MachinePrecision); wpNum = If[machine, $MachinePrecision, wp];
@@ -1701,34 +1715,44 @@ genericSeparated[s_, n_, k_, R_, SH_, orbit_, OptionsPattern[]] :=
         out = ConstantArray[0, Length[tlabels]];
         Do[With[{lab = tlabels[[cc]]}, out[[cc]] = wts pw[c, lab[[1]]] pw[sn, lab[[2]]] If[lab[[3]] == 1, tv[[All, 5]], tv[[All, 4]]] pw[ut, lab[[4]]] If[EvenQ[lab[[4]]], ct, st]], {cc, Length[tlabels]}];
         Clear[pw]; Transpose[out]]]}];
-  (* block of the unnormalised folded sum: {In, Up, Sum |In terms|} *)
-  block[i_, j_] := block[i, j] = Module[{rv, Fr, tv, Gt, zeta, tot = {0, 0, 0}},
+  (* block of the unnormalised folded sum: {In, Up, Sum |In terms|, Sum |Up terms|, rounding bound In, Up};
+     the bounds |Fr| (|K| |G|) |C| are only computed at machine precision *)
+  block[i_, j_] := block[i, j] = Module[{rv, Fr, tv, Gt, zeta, tot = {0, 0, 0, 0, 0, 0}},
      {rv, Fr} = frLevel[i]; {tv, Gt} = gtLevel[j];
      genericAtPrec[wp,
       zeta = Outer[#1 - I aw #2 &, rv[[All, 1]], tv[[All, 1]]];
-      Do[Module[{K = If[kern[[1]] == "z", zeta^-kern[[2]], Conjugate[zeta]^-kern[[2]]], rows, cols, CT, T, X},
+      Do[Module[{K = If[kern[[1]] == "z", zeta^-kern[[2]], Conjugate[zeta]^-kern[[2]]], rows, cols, CT, T, X, Y},
          {rows, cols, CT} = Cmat[kern];
          T = (K . Gt[[All, cols]]) . CT;
-         X = Fr[[1, All, rows]] T;
-         tot += {Total[X, 2], Total[Fr[[2, All, rows]] T, 2], Total[Abs[X], 2]}],
+         X = Fr[[1, All, rows]] T; Y = Fr[[2, All, rows]] T;
+         tot += {Total[X, 2], Total[Y, 2], Total[Abs[X], 2], Total[Abs[Y], 2], 0, 0};
+         If[machine, With[{Tb = (Abs[K] . Abs[Gt[[All, cols]]]) . Abs[CT]},
+           tot += {0, 0, 0, 0, Total[Abs[Fr[[1, All, rows]]] Tb, 2], Total[Abs[Fr[[2, All, rows]]] Tb, 2]}]]],
        {kern, kernels}]];
      tot];
   total[ir_, it_] := Sum[block[i, j], {i, 0, ir}, {j, 0, it}]/(N0 2^ir N0 2^it);
   est[ir_, it_] := total[ir, it][[1 ;; 2]];
-  relerr[x_, ir_, it_] := genericRelChange[x, est[ir, it], total[ir, it][[3]], wpNum, tol];
+  (* rounding floor: the size of the terms (at machine precision the bound |Fr| (|K| |G|) |C|) *)
+  floor[ir_, it_] := If[machine, total[ir, it][[5 ;; 6]], total[ir, it][[3 ;; 4]]];
+  relerr[x_, ir_, it_] := genericRelChange[x, est[ir, it], floor[ir, it], wpNum, tol];
 
   cur = est[0, 0];
   While[True,
+   {erPrev, etPrev} = {er, et};
    er = If[Ir < maxLev, relerr[est[Ir + 1, It], Ir, It], Infinity];
    et = If[It < maxLev, relerr[est[Ir, It + 1], Ir, It], Infinity];
+   (* the trapezoidal rule converges spectrally: a change that stops decreasing is rounding *)
+   If[er >= tol && N0 2^Ir >= 64 && er > erPrev/2, Message[ConvolveLorenzSource::stag, {N0 2^Ir, N0 2^It}, N[er, 3]]; er = 0];
+   If[et >= tol && N0 2^It >= 64 && et > etPrev/2, Message[ConvolveLorenzSource::stag, {N0 2^Ir, N0 2^It}, N[et, 3]]; et = 0];
    If[verbose, Print["Separated: N_r = ", N0 2^Ir, ", N_th = ", N0 2^It, "; relative change on doubling N_r ", N[er, 3], ", N_th ", N[et, 3]]];
    If[er < tol && et < tol, result = est[Ir + 1, It] + est[Ir, It + 1] - cur; Break[]];
    If[(er >= tol && Ir >= maxLev) || (et >= tol && It >= maxLev),
     Message[ConvolveLorenzSource::nconv, {N0 2^Ir, N0 2^It}, N[Max[er, et], 3]]; result = cur; Break[]];
    If[er >= tol, Ir++]; If[et >= tol, It++];
    cur = est[Ir, It]];
+  genericCheckCancellation[result, total[Ir, It][[5 ;; 6]], wp];
   res = genericAmplitudes[s, n, k, d, result];
-  Clear[levelQ, wt, frLevel, gtLevel, block, total, est, relerr];
+  Clear[levelQ, wt, frLevel, gtLevel, block, total, est, floor, relerr];
   res]
 
 
