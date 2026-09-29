@@ -32,6 +32,10 @@ Begin["`Private`"];
 
 
 ConvolveLorenzSource::todo = "This calculation has not been implemented yet. Try doing a circular orbit.";
+ConvolveLorenzSource::nconv = "Generic-orbit source integral not converged on the maximum grid `1`; last relative change `2`.";
+ConvolveLorenzSource::method = "Unknown Method `1` for the generic-orbit source integrals; use \"Separated\", \"Folded\" or \"NIntegrate\".";
+ConvolveLorenzSource::stale = "The separated coefficient table `1` was built from a different generic-orbit integrand; rebuild it with Tools/BuildGenericLorenzTables.wls. Using Method -> \"Folded\".";
+ConvolveLorenzSource::notable = "The separated coefficient table `1` was not found; using Method -> \"Folded\".";
 
 
 (* ::Section:: *)
@@ -189,7 +193,10 @@ Options[ConvolveLorenzSource] = {"MinRec"->Automatic,"MaxRec"->Automatic,"Tol"->
 SyntaxInformation[ConvolveLorenzSourcePointParticleGeneric] =
  {"ArgumentsPattern" -> {_, _, _, _, _, _, OptionsPattern[]}};
 
-Options[ConvolveLorenzSourcePointParticleGeneric] = {"MinRec"->Automatic,"MaxRec"->Automatic,"Tol"->Automatic,"lowmodecutoff"->Automatic,"richardson"->True,"verbose"->False};
+(* Method -> "Separated" (default) | "Folded" | "NIntegrate" (the original 2D NIntegrate).  "MinRec"/"MaxRec" set the
+   initial/maximum trapezoidal grid (full period), "Tol" the relative tolerance; "lowmodecutoff" and "richardson" are
+   not used.  Set with SetOptions[Teukolsky`ConvolveLorenzSource`Private`ConvolveLorenzSourcePointParticleGeneric, ...]. *)
+Options[ConvolveLorenzSourcePointParticleGeneric] = {"MinRec"->Automatic,"MaxRec"->Automatic,"Tol"->Automatic,"lowmodecutoff"->Automatic,"richardson"->True,"verbose"->False,Method->Automatic,WorkingPrecision->Automatic};
 
 
 ConvolveLorenzSource[s_Integer, l_Integer, m_Integer, n_Integer, k_Integer, R_, S_, orbit_, opts:OptionsPattern[]] :=
@@ -450,7 +457,7 @@ ConvolveLorenzSourcePointParticleSpherical[s:-1, k_Integer, R_, SH_, orbit_] :=
 (*s = -1 Generic*)
 
 
-ConvolveLorenzSourcePointParticleGeneric[-1, n_Integer, k_Integer, R_, SH_, orbit_, opts:OptionsPattern[]] :=
+ConvolveLorenzSourcePointParticleGenericNIntegrate[-1, n_Integer, k_Integer, R_, SH_, orbit_, opts:OptionsPattern[]] :=
  Module[{a, p, \[ScriptCapitalE], \[ScriptCapitalL], rpi, \[Theta]pi, urpi, u\[Theta]pi, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalDelta]tr, \[CapitalDelta]t\[Theta], \[CapitalDelta]\[Phi]r, \[CapitalDelta]\[Phi]\[Theta], qt0, qr0, q\[Theta]0, q\[Phi]0, m, \[Omega], \[Lambda], W, rq, \[Theta]q, urq, u\[Theta]q, integrand, integrandIn, integrandUp, \[Alpha]In, \[Alpha]Up, \[Xi], wpIn, wpUp, ZIn, ZUp},
   a = orbit["a"];
   p = orbit["p"];
@@ -795,7 +802,7 @@ ConvolveLorenzSourcePointParticleSpherical[s:1, k_Integer, R_, SH_, orbit_] :=
 (*s = 1 Generic*)
 
 
-ConvolveLorenzSourcePointParticleGeneric[1, n_Integer, k_Integer, R_, SH_, orbit_, opts:OptionsPattern[]] :=
+ConvolveLorenzSourcePointParticleGenericNIntegrate[1, n_Integer, k_Integer, R_, SH_, orbit_, opts:OptionsPattern[]] :=
  Module[{a, p, \[ScriptCapitalE], \[ScriptCapitalL], rpi, \[Theta]pi, urpi, u\[Theta]pi, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalDelta]tr, \[CapitalDelta]t\[Theta], \[CapitalDelta]\[Phi]r, \[CapitalDelta]\[Phi]\[Theta], qt0, qr0, q\[Theta]0, q\[Phi]0, m, \[Omega], \[Lambda], W, rq, \[Theta]q, urq, u\[Theta]q, integrand, integrandIn, integrandUp, \[Alpha]In, \[Alpha]Up, \[Xi], wpIn, wpUp, ZIn, ZUp},
   a = orbit["a"];
   p = orbit["p"];
@@ -1137,7 +1144,7 @@ ConvolveLorenzSourcePointParticleSpherical[s:0, k_Integer, R_, SH_, orbit_] :=
 (*s= 0 ( \[Chi] ) Generic*)
 
 
-ConvolveLorenzSourcePointParticleGeneric[0, n_Integer, k_Integer, R_, SH_, orbit_, opts:OptionsPattern[]] :=
+ConvolveLorenzSourcePointParticleGenericNIntegrate[0, n_Integer, k_Integer, R_, SH_, orbit_, opts:OptionsPattern[]] :=
  Module[{a, p, \[ScriptCapitalE], \[ScriptCapitalL], rpi, \[Theta]pi, urpi, u\[Theta]pi, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta],\[CapitalUpsilon]\[Phi], \[CapitalDelta]tr, \[CapitalDelta]t\[Theta], \[CapitalDelta]\[Phi]r, \[CapitalDelta]\[Phi]\[Theta], qt0, qr0, q\[Theta]0, q\[Phi]0, m, \[Omega], \[Lambda], W, rq, \[Theta]q, urq, u\[Theta]q, integrand, integrandIn, integrandUp, \[Alpha]In, \[Alpha]Up, \[Xi], wpIn, wpUp, ZIn, ZUp},
   a = orbit["a"];
   p = orbit["p"];
@@ -1368,6 +1375,361 @@ ConvolveLorenzSourcePointParticleGeneric[0, n_Integer, k_Integer, R_, SH_, orbit
   Clear[a, p, \[ScriptCapitalE], \[ScriptCapitalL], rpi, \[Theta]pi, urpi, u\[Theta]pi, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta], \[CapitalDelta]tr, \[CapitalDelta]t\[Theta], \[CapitalDelta]\[Phi]r, \[CapitalDelta]\[Phi]\[Theta], qt0, qr0, q\[Theta]0, q\[Phi]0, m, \[Omega], \[Lambda], W, rq, \[Theta]q, urq, u\[Theta]q, integrand, integrandIn, integrandUp, \[Alpha]In, \[Alpha]Up, \[Xi], wpIn, wpUp];
   <| "\[ScriptCapitalI]" -> ZUp, "\[ScriptCapitalH]" -> ZIn|>
 ]*)
+
+
+(* ::Section:: *)
+(*Generic orbits: folded and separated source integrals*)
+
+
+(* ::Text:: *)
+(*The generic-orbit integrands of ConvolveLorenzSourcePointParticleGenericNIntegrate (s = -1, 0, +1) are rewritten exactly:*)
+(* - R2..R5 and S2..S5 are eliminated with the radial and angular recurrences, so the integrand F is linear in (R0, R1) and in (S0, S1), and quadratic in the Mino-time velocities (ur, uth);*)
+(* - r, R, th, S are even in (qr, qth), ur, uth and the phases odd, so the four mirror points (+-qr, +-qth) are summed on the quarter grid [0, Pi]^2 with factors 2 cos / 2 I sin of the phases ("folding");*)
+(* - Method -> "Folded": the 12 coefficients of R_i ur^a uth^b are evaluated at every grid point (common-subexpression elimination, fixed precision);*)
+(* - Method -> "Separated": r and th mix only through zeta = r - I a cos th and zetab = r + I a cos th.  Partial fractions in zeta (zeta + zetab = 2 r) write F exactly as Sum_k K_k Sum C_k[rho, mu] f_rho(r) g_mu(th) with kernels K_k = zeta^-k, zetab^-k, and coefficients C_k that depend only on (a, omega, lambda, m, E, L).  They are precomputed (Tools/BuildGenericLorenzTables.wls, Kernel/LorenzSources/*.wxf), and the 2D sums become matrix products.*)
+(*Both use the trapezoidal rule (spectrally convergent for these periodic integrands) at fixed working precision; "Separated" refines qr and qth independently and reuses the coarser levels.*)
+
+
+(* ::Subsection::Closed:: *)
+(*Dispatcher*)
+
+
+ConvolveLorenzSourcePointParticleGeneric[s:(-1|0|1), n_Integer, k_Integer, R_, SH_, orbit_, opts:OptionsPattern[]] :=
+ Module[{method = OptionValue[Method], gopts},
+  gopts = {"InitialGrid" -> Replace[OptionValue["MinRec"], Automatic -> 16], "MaxGrid" -> Replace[OptionValue["MaxRec"], Automatic -> 1024],
+    "Tolerance" -> OptionValue["Tol"], "WorkingPrecision" -> OptionValue[WorkingPrecision], "Verbose" -> TrueQ[OptionValue["verbose"]]};
+  If[method === Automatic || method === "Separated",
+    method = Which[
+      !FileExistsQ[genericTableFile[s]], Message[ConvolveLorenzSource::notable, genericTableFile[s]]; "Folded",
+      genericSepData[s] === $Failed, "Folded",
+      True, "Separated"]];
+  Switch[method,
+    "Separated", genericSeparated[s, n, k, R, SH, orbit, gopts],
+    "Folded", genericFolded[s, n, k, R, SH, orbit, gopts],
+    "NIntegrate", ConvolveLorenzSourcePointParticleGenericNIntegrate[s, n, k, R, SH, orbit],
+    _, Message[ConvolveLorenzSource::method, method]; $Failed]
+]
+
+
+(* ::Subsection::Closed:: *)
+(*Canonical form of the integrands*)
+
+
+(* The integrands are read from the definitions of ConvolveLorenzSourcePointParticleGenericNIntegrate, so that those
+   remain the only copy of them. *)
+genericHeldDefinition[s_] := First@Cases[DownValues[ConvolveLorenzSourcePointParticleGenericNIntegrate],
+   rule:(_[Verbatim[HoldPattern][_[s, ___]], _]) :> Hold[rule], {1}];
+
+(* a hash of the definition, stored with the separated tables to detect stale tables *)
+genericSourceHash[s_] := Block[{$Context = "Teukolsky`ConvolveLorenzSource`Private`", $ContextPath = {"System`"}},
+   Hash[ToString[genericHeldDefinition[s], InputForm], "SHA256", "HexString"]];
+
+(* the s = 0 integrand uses names X$n for X^n, zeta$pzetab$q for zeta^p zetab^q, RiSj for Ri Sj and Cij for the products of the tetrad velocities *)
+genericDollarRules[held_] := Module[{syms, sym, names},
+  (* the symbols are taken from the definition itself, whatever their context *)
+  syms = Association[Cases[held, x_Symbol :> (SymbolName[Unevaluated[x]] -> Hold[x]), Infinity, Heads -> True]];
+  sym[nm_] := ReleaseHold[syms[nm]];
+  names = Select[Keys[syms], StringMatchQ[#, (__ ~~ "$" ~~ DigitCharacter ..) | ("R" ~~ DigitCharacter ~~ "S" ~~ DigitCharacter)] &];
+  Join[
+   Table[With[{lhs = sym[nm],
+      zz = StringCases[nm, RegularExpression["^(.+?)\\$(\\d+)(.+?)\\$(\\d+)$"] -> {"$1", "$2", "$3", "$4"}],
+      pw = StringCases[nm, RegularExpression["^(.+?)\\$(\\d+)$"] -> {"$1", "$2"}],
+      rs = StringCases[nm, RegularExpression["^R(\\d)S(\\d)$"] -> {"$1", "$2"}]},
+     Which[
+      zz =!= {}, lhs -> sym[zz[[1, 1]]]^ToExpression[zz[[1, 2]]] sym[zz[[1, 3]]]^ToExpression[zz[[1, 4]]],
+      pw =!= {}, lhs -> sym[pw[[1, 1]]]^ToExpression[pw[[1, 2]]],
+      rs =!= {}, lhs -> sym["R" <> rs[[1, 1]]] sym["S" <> rs[[1, 2]]],
+      True, Nothing]], {nm, names}],
+   {C11 -> ul ul, C12 -> ul un, C13 -> ul um, C14 -> ul umb, C22 -> un un, C23 -> un um, C24 -> un umb,
+    C33 -> um um, C34 -> um umb, C44 -> umb umb, r2 -> Sqrt[2]}]] // (Clear[sym]; #) &;
+
+(* The integrand without its phase E^(I (chi_r + chi_th)), as a function of
+   r, c\[Theta], s\[Theta], ur, u\[Theta] (Mino-time velocities), R0, R1, S0, S1, a, \[Omega], \[Lambda], m, \[ScriptCapitalE], \[ScriptCapitalL],
+   \[CapitalDelta], \[CapitalDelta]p, K0, \[Zeta], \[Zeta]b. *)
+genericCanon[s_] := Module[{held = genericHeldDefinition[s], syms, dr, target, main, recs, F},
+  syms = Association[Cases[held, x_Symbol :> (SymbolName[Unevaluated[x]] -> Hold[x]), Infinity, Heads -> True]];
+  dr = If[s == 0, genericDollarRules[held], {}];
+  (* the integrand: S\[Dagger]\[Chi] = ... for s = 0, output = ... otherwise *)
+  target = If[KeyExistsQ[syms, "S\[Dagger]\[Chi]"], syms["S\[Dagger]\[Chi]"], syms["output"]];
+  main = First@Cases[held, HoldPattern[Set[lhs_, rhs_]] /; Hold[lhs] === target :> Hold[rhs], Infinity];
+  (* the recurrences {R2, R3, R4, R5} = ..., {Q0, ..., Q5} = ..., {S2, ..., S5} = ... *)
+  recs = Flatten@Table[Cases[held, HoldPattern[Set[l : {f_, ___}, rhs_List]] /; Hold[f] === syms[nm] :> Hold[l, rhs], Infinity], {nm, {"R2", "Q0", "S2"}}];
+  If[Length[recs] != 3, Return[$Failed]];
+  recs = Flatten[Thread[Rule @@ #] & /@ recs] /. dr;
+  F = ReleaseHold[main] /. dr;
+  F = If[s == 0, \[CapitalSigma] F, F /. Power[E, _] -> 1];
+  F = F //. Select[recs, MatchQ[#[[1]], R2 | R3 | R4 | R5 | S2 | S3 | S4 | S5] &];
+  F = F /. Select[recs, MatchQ[#[[1]], Q0 | Q1 | Q2 | Q3 | Q4 | Q5] &];
+  F = F /. {ul -> (ur - (a^2 + r^2) \[ScriptCapitalE] + a \[ScriptCapitalL])/\[CapitalDelta],
+     un -> -(ur + (a^2 + r^2) \[ScriptCapitalE] - a \[ScriptCapitalL])/(2 \[CapitalSigma]),
+     um -> (u\[Theta] - I a s\[Theta] \[ScriptCapitalE] + I \[ScriptCapitalL]/s\[Theta])/(Sqrt[2] \[Zeta]b),
+     umb -> (u\[Theta] + I a s\[Theta] \[ScriptCapitalE] - I \[ScriptCapitalL]/s\[Theta])/(Sqrt[2] \[Zeta])};
+  F /. {\[CapitalSigma] -> \[Zeta] \[Zeta]b, \[ScriptM] -> m, Cos[\[Theta]] -> c\[Theta]}];
+
+(* coefficients of ur^i u\[Theta]^j (i + j <= 2); exact, since F is quadratic in (ur, u\[Theta]) *)
+genericVelPieces[G_] := Module[{g = Function[{x, y}, G /. {ur -> x, u\[Theta] -> y}], g00, g10, g01, g20, g02, g11},
+  g00 = g[0, 0]; g10 = (g[1, 0] - g[-1, 0])/2; g20 = (g[1, 0] + g[-1, 0])/2 - g00;
+  g01 = (g[0, 1] - g[0, -1])/2; g02 = (g[0, 1] + g[0, -1])/2 - g00; g11 = g[1, 1] - g00 - g10 - g01 - g20 - g02;
+  {g00, g10, g01, g20, g11, g02}];
+
+$genericPieceVars = {r, c\[Theta], s\[Theta], S0, S1, \[ScriptCapitalE], \[ScriptCapitalL], a, \[Omega], \[Lambda], m, \[CapitalDelta], \[CapitalDelta]p, K0, \[Zeta], \[Zeta]b};
+
+(* the 12 coefficients {R0, R1} x {1, ur, uth, ur^2, ur uth, uth^2}, as a function of $genericPieceVars *)
+genericPieceFn[s_] := genericPieceFn[s] = Module[{F = genericCanon[s], oe},
+   oe = Experimental`OptimizeExpression[Flatten[{genericVelPieces[F /. {R0 -> 1, R1 -> 0}], genericVelPieces[F /. {R0 -> 0, R1 -> 1}]}]];
+   Function @@ Join[Hold[Evaluate[$genericPieceVars]], Replace[oe, Experimental`OptimizedExpression[b_] :> Hold[b]]]];
+genericPieceFnCompiled[s_] := genericPieceFnCompiled[s] = Module[{F = genericCanon[s]},
+   Compile[Evaluate[{#, _Complex} & /@ $genericPieceVars],
+    Evaluate[Experimental`OptimizeExpression[Flatten[{genericVelPieces[F /. {R0 -> 1, R1 -> 0}], genericVelPieces[F /. {R0 -> 0, R1 -> 1}]}]]],
+    RuntimeAttributes -> {Listable}, Parallelization -> False, RuntimeOptions -> "Speed"]];
+
+
+(* ::Subsection::Closed:: *)
+(*Common setup*)
+
+
+(* evaluate at fixed precision p, or normally for machine numbers *)
+SetAttributes[genericAtPrec, HoldRest];
+genericAtPrec[MachinePrecision, e_] := e;
+genericAtPrec[p_, e_] := Block[{$MinPrecision = p, $MaxPrecision = p}, e];
+
+genericPow[_, 0] = 1;
+genericPow[x_, e_] := x^e;
+
+genericOrbitData[R_, orbit_] := Module[{d = <||>},
+  d["a"] = orbit["a"];
+  {d["E"], d["L"]} = orbit /@ {"Energy", "AngularMomentum"};
+  {d["rpi"], d["thpi"]} = orbit["Trajectory"][[2 ;; 3]];
+  {d["urpi"], d["uthpi"]} = orbit["FourVelocity"][[2 ;; 3]];
+  {d["Upt"], d["Upr"], d["Upth"]} = {"\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(t\)]\)", "\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(r\)]\)",
+     "\!\(\*SubscriptBox[\(\[CapitalUpsilon]\), \(\[Theta]\)]\)"} /. orbit["Frequencies"];
+  {d["Dtr"], d["Dtth"], d["Dphr"], d["Dphth"]} = {"\[CapitalDelta]tr", "\[CapitalDelta]t\[Theta]", "\[CapitalDelta]\[Phi]r", "\[CapitalDelta]\[Phi]\[Theta]"} /. orbit["TrajectoryDeltas"];
+  {d["qt0"], d["qr0"], d["qth0"], d["qph0"]} = orbit["InitialPhases"];
+  d["m"] = R["In"]["m"]; d["w"] = R["In"]["\[Omega]"]; d["lam"] = R["In"]["Eigenvalue"];
+  d["W"] = wronskian[R["In"]];
+  d];
+
+(* 1D data along qr: {r, ur, RIn, RIn', RUp, RUp', cos chi_r, sin chi_r}, along qth: {cos th, sin th, uth, S, S', cos chi_th, sin chi_th}.
+   Evaluated outside genericAtPrec: the trajectory functions raise the precision internally. *)
+genericRSide[d_, R_, n_, wp_, q_] := Module[{lr = (q - d["qr0"])/d["Upr"], rr, ur, chi},
+  rr = d["rpi"][lr]; ur = (rr^2 + d["a"]^2 Cos[d["thpi"][lr]]^2) d["urpi"][lr];
+  chi = d["w"] d["Dtr"][q] - d["m"] d["Dphr"][q] + n q;
+  SetPrecision[{rr, ur, R["In"][rr], R["In"]'[rr], R["Up"][rr], R["Up"]'[rr], Cos[chi], Sin[chi]}, wp]];
+genericThSide[d_, SH_, k_, wp_, q_] := Module[{lt = (q - d["qth0"])/d["Upth"], th, uth, chi},
+  th = d["thpi"][lt]; uth = (d["rpi"][lt]^2 + d["a"]^2 Cos[th]^2) d["uthpi"][lt];
+  chi = d["w"] d["Dtth"][q] - d["m"] d["Dphth"][q] + k q;
+  SetPrecision[{Cos[th], Sin[th], uth, SH[th, 0], Derivative[1, 0][SH][th, 0], Cos[chi], Sin[chi]}, wp]];
+
+(* amplitudes from the folded sums {alphaIn, alphaUp} (averages over the torus) *)
+genericAmplitudes[s_, n_, k_, d_, {alphaIn_, alphaUp_}] := Module[{xi, pref},
+  xi = d["m"] (d["Dphr"][d["qr0"]] + d["Dphth"][d["qth0"]] - d["qph0"]) - d["w"] (d["Dtr"][d["qr0"]] + d["Dtth"][d["qth0"]] - d["qt0"]) - k d["qth0"] - n d["qr0"];
+  pref = If[s == 0, (-2) (I/(4 d["w"])), (-2) (Sqrt[2]/(I d["w"]))]/d["W"]/d["Upt"] Exp[I xi];
+  <|"\[ScriptCapitalI]" -> pref alphaIn, "\[ScriptCapitalH]" -> pref alphaUp|>];
+
+genericWP[d_, wpOpt_] := Replace[wpOpt, Automatic :> Precision[{d["w"], d["lam"]}]];
+
+(* relative change, but not below the rounding level 10^(2 - wp) of the mean |integrand| *)
+genericRelChange[x_, y_, mag_, wpNum_, tol_] := Max[Abs[x - y]/MapThread[Max, {Abs[x], {1, 1} mag 10^(2 - wpNum)/tol}]];
+
+
+(* ::Subsection::Closed:: *)
+(*Folded integrator*)
+
+
+Options[genericFolded] = {"InitialGrid" -> 16, "MaxGrid" -> 1024, "Tolerance" -> Automatic, "WorkingPrecision" -> Automatic, "Verbose" -> False};
+
+genericFolded[s_, n_, k_, R_, SH_, orbit_, opts_List] := genericFolded[s, n, k, R, SH, orbit, Sequence @@ opts];
+genericFolded[s_, n_, k_, R_, SH_, orbit_, OptionsPattern[]] :=
+ Module[{d = genericOrbitData[R, orbit], wp, wpNum, machine, tol, fn, rS, tS, cache, sums, NN, prev = None, cur, mag, relchg = Infinity, res},
+  wp = genericWP[d, OptionValue["WorkingPrecision"]];
+  machine = (wp === MachinePrecision); wpNum = If[machine, $MachinePrecision, wp];
+  tol = Replace[OptionValue["Tolerance"], Automatic :> If[machine, 10^-12, 10^(2 - wpNum)]];
+  fn = If[machine, genericPieceFnCompiled[s], genericPieceFn[s]];
+  cache = <||>;
+  rS[q_] := rS[q] = genericRSide[d, R, n, wp, q];
+  tS[q_] := tS[q] = genericThSide[d, SH, k, wp, q];
+  (* folded trapezoidal sums {Sum F_In e^(i chi), Sum F_Up e^(i chi)}/NN^2 over the NN x NN grid *)
+  sums[NN_] := Module[{qs = Table[2 Pi j/NN, {j, 0, NN/2}], wts, new, vals, tot = {0, 0}, magAcc = 0},
+    wts = ReplacePart[ConstantArray[1, NN/2 + 1], {{1} -> 1/2, {-1} -> 1/2}];
+    new = Select[Tuples[{qs, qs}], !KeyExistsQ[cache, #] &];
+    If[new =!= {},
+     vals = Module[{rs = rS /@ new[[All, 1]], ts = tS /@ new[[All, 2]], aw = SetPrecision[d["a"], wp], w = SetPrecision[d["w"], wp], rr, z, args},
+       rr = rs[[All, 1]]; z = ts[[All, 1]];
+       args = {rr, z, ts[[All, 2]], ts[[All, 4]], ts[[All, 5]], SetPrecision[d["E"], wp], SetPrecision[d["L"], wp], aw, w, SetPrecision[d["lam"], wp], d["m"],
+         rr^2 - 2 rr + aw^2, 2 (rr - 1), (rr^2 + aw^2) w - d["m"] aw, rr - I aw z, rr + I aw z};
+       If[machine,
+        fn @@ (If[ListQ[#], #, ConstantArray[#, Length[new]]] & /@ N[args]),
+        Transpose[If[ListQ[#], #, ConstantArray[#, Length[new]]] & /@ genericAtPrec[wp, fn @@ args]]]];
+     Do[cache[new[[p]]] = vals[[p]], {p, Length[new]}]];
+    genericAtPrec[wp, Do[Module[{rv = rS[qs[[i]]], tv = tS[qs[[j]]], P = cache[{qs[[i]], qs[[j]]}], cr, ct, mon, g0, g1, x},
+       cr = {2 rv[[7]], 2 I rv[[8]]}; ct = {2 tv[[6]], 2 I tv[[7]]};
+       mon = With[{ur = rv[[2]], ut = tv[[3]]},
+         {cr[[1]] ct[[1]], ur cr[[2]] ct[[1]], ut cr[[1]] ct[[2]], ur^2 cr[[1]] ct[[1]], ur ut cr[[2]] ct[[2]], ut^2 cr[[1]] ct[[1]]}];
+       g0 = P[[1 ;; 6]] . mon; g1 = P[[7 ;; 12]] . mon;
+       x = wts[[i]] wts[[j]] {rv[[3]] g0 + rv[[4]] g1, rv[[5]] g0 + rv[[6]] g1};
+       tot += x; magAcc += Abs[x[[1]]]],
+      {i, NN/2 + 1}, {j, NN/2 + 1}]];
+    mag = magAcc/NN^2;
+    tot/NN^2];
+  NN = OptionValue["InitialGrid"];
+  While[True,
+   cur = sums[NN];
+   If[prev =!= None, relchg = genericRelChange[cur, prev, mag, wpNum, tol]];
+   If[OptionValue["Verbose"], Print["Folded: N = ", NN, ", relative change ", N[relchg, 3]]];
+   If[relchg < tol || 2 NN > OptionValue["MaxGrid"], Break[]];
+   prev = cur; NN *= 2];
+  If[relchg >= tol, Message[ConvolveLorenzSource::nconv, NN, N[relchg, 3]]];
+  res = genericAmplitudes[s, n, k, d, cur];
+  Clear[rS, tS, sums];
+  res]
+
+
+(* ::Subsection::Closed:: *)
+(*Separated coefficient tables*)
+
+
+$genericSourcesDir = FileNameJoin[{DirectoryName[$InputFileName], "LorenzSources"}];
+genericTableFile[s_] := FileNameJoin[{$genericSourcesDir, "GenericSeparated_s" <> ToString[s] <> ".wxf"}];
+
+$genericConsts = {a, \[Omega], \[Lambda], m, \[ScriptCapitalE], \[ScriptCapitalL]};
+
+(* Build the table for spin s (used by Tools/BuildGenericLorenzTables.wls).  K0 and Delta' are written in powers of r;
+   Delta, cos th and sin th are kept (sin^n th with n >= 2 is reduced with sin^2 = 1 - cos^2). *)
+genericBuildTable[s_] := Module[{F, atoms, ex, terms, pf, entries = <||>, add, keys, kernels, rl, tl, idx, rpos, tpos, coefFn},
+  F = genericCanon[s] /. {K0 -> (r^2 + a^2) \[Omega] - m a, \[CapitalDelta]p -> 2 (r - 1)};
+  atoms = {r, \[CapitalDelta], \[CapitalDelta]p, K0, c\[Theta], s\[Theta], S0, S1, R0, R1, ur, u\[Theta], \[Zeta], \[Zeta]b};
+  ex = Expand[F];
+  (* exponents of the atoms and the constant coefficient of each term *)
+  terms = Map[Function[term, Module[{fs = If[Head[term] === Times, List @@ term, {term}], v = ConstantArray[0, Length[atoms]], c = 1},
+       Do[Which[
+          MemberQ[atoms, f], v[[First@FirstPosition[atoms, f]]] += 1,
+          MatchQ[f, Power[x_, _Integer] /; MemberQ[atoms, x]], v[[First@FirstPosition[atoms, f[[1]]]]] += f[[2]],
+          True, c *= f], {f, fs}];
+       {v, c}]], If[Head[ex] === Plus, List @@ ex, {ex}]];
+  If[!FreeQ[terms[[All, 2]], Alternatives @@ atoms], Return[$Failed]];
+  (* exact partial fractions of x^P (2 r - x)^Q in x = zeta (2 r - x = zetab): {"z", k, c} for c zeta^-k (any integer k), {"zb", k, c} for c zetab^-k *)
+  pf[{P_, Q_}] := pf[{P, Q}] = Module[{ap = Apart[x^P (2 r - x)^Q, x], ts},
+     ts = If[Head[ap] === Plus, List @@ ap, {ap}];
+     Flatten[Map[Function[tt, Which[
+          !FreeQ[Denominator[tt], x] && FreeQ[Denominator[tt], 2 r - x] && FreeQ[Denominator[tt], -2 r + x], {{"z", Exponent[Denominator[tt], x], tt x^Exponent[Denominator[tt], x]}},
+          !FreeQ[Denominator[tt], x], With[{kk = Max[Exponent[Denominator[tt] /. {-2 r + x -> y, 2 r - x -> y}, y]]}, {{"zb", kk, Simplify[tt (2 r - x)^kk]}}],
+          True, With[{cl = CoefficientList[tt, x]}, Table[If[cl[[i]] === 0, Nothing, {"z", -(i - 1), cl[[i]]}], {i, Length[cl]}]]]], ts], 1]];
+  If[!And @@ Table[Simplify[Total[(If[#[[1]] == "z", x^-#[[2]], (2 r - x)^-#[[2]]] #[[3]]) & /@ pf[pq]] - x^pq[[1]] (2 r - x)^pq[[2]]] === 0,
+      {pq, Union[terms[[All, 1, {13, 14}]]]}], Return[$Failed]];
+  add[key_, c_] := (entries[key] = Lookup[entries, Key[key], 0] + c);
+  (* entry key: {kernel type, power, r label {r, Delta, Delta', K0, R1?, ur}, theta label {cos, sin, S1?, uth}} *)
+  Do[Module[{v = tm[[1]], c = tm[[2]], sp, cpows},
+     sp = v[[6]];
+     cpows = If[sp >= 2, CoefficientRules[(1 - cc^2)^Quotient[sp, 2], {cc}], {{0} -> 1}];
+     Do[With[{rpoly = Expand[kc[[3]] r^v[[1]]]},
+        Do[Do[add[{kc[[1]], kc[[2]], {Exponent[rt, r] /. -Infinity -> 0, v[[2]], v[[3]], v[[4]], v[[10]], v[[11]]},
+             {v[[5]] + cp[[1, 1]], If[sp >= 2, Mod[sp, 2], sp], v[[8]], v[[12]]}}, c cp[[2]] (rt /. r -> 1)],
+           {cp, cpows}], {rt, If[Head[rpoly] === Plus, List @@ rpoly, {rpoly}]}]], {kc, pf[v[[{13, 14}]]]}]], {tm, terms}];
+  entries = Together /@ entries;
+  keys = Keys[entries];
+  kernels = Union[keys[[All, {1, 2}]]]; rl = Union[keys[[All, 3]]]; tl = Union[keys[[All, 4]]];
+  rpos = PositionIndex[rl]; tpos = PositionIndex[tl];
+  idx = Association[Table[kern -> Module[{sel = Flatten[Position[keys[[All, {1, 2}]], kern, {1}, Heads -> False]]},
+       {sel, First /@ Lookup[rpos, keys[[sel, 3]]], First /@ Lookup[tpos, keys[[sel, 4]]]}], {kern, kernels}]];
+  coefFn = Function @@ {Values[entries] /. Thread[$genericConsts -> Array[Slot, Length[$genericConsts]]]};
+  Clear[pf, add];
+  <|"Spin" -> s, "SourceHash" -> genericSourceHash[s], "Kernels" -> kernels, "RLabels" -> rl, "TLabels" -> tl, "Index" -> idx,
+    "Coefficients" -> coefFn, "Built" -> DateString["ISODateTime"], "WolframVersion" -> $VersionNumber|>];
+
+(* loaded on first use: {kernels, r labels, theta labels, entry indices per kernel, CSE'd coefficient function of $genericConsts} *)
+genericSepData[s_] := genericSepData[s] = Module[{tab, body, oe},
+   tab = Quiet[Check[BinaryDeserialize[ReadByteArray[genericTableFile[s]]], $Failed]];
+   If[!AssociationQ[tab], Message[ConvolveLorenzSource::notable, genericTableFile[s]]; Return[$Failed, Module]];
+   If[tab["SourceHash"] =!= genericSourceHash[s], Message[ConvolveLorenzSource::stale, genericTableFile[s]]; Return[$Failed, Module]];
+   body = First[tab["Coefficients"]] /. Slot[i_] :> $genericConsts[[i]];
+   oe = Experimental`OptimizeExpression[body];
+   {tab["Kernels"], tab["RLabels"], tab["TLabels"], tab["Index"],
+    Function @@ Join[Hold[Evaluate[$genericConsts]], Replace[oe, Experimental`OptimizedExpression[b_] :> Hold[b]]]}];
+
+
+(* ::Subsection::Closed:: *)
+(*Separated integrator*)
+
+
+(* Folded trapezoidal sums on independent grids in qr and qth, refined by doubling.  Level 0 has the points
+   qj = 2 Pi j/N0 (j = 0..N0/2); level i >= 1 adds the odd j of the grid with N0 2^i points; the fold weights
+   (1/2 at q = 0 and q = Pi) do not change.  The unnormalised sum is a sum of blocks over (r level, theta level),
+   each computed once.  At each step both refinements are tried and only the directions that have not converged
+   are doubled; once both have, the two refinements are combined (their errors multiply). *)
+Options[genericSeparated] = {"InitialGrid" -> 16, "MaxGrid" -> 1024, "Tolerance" -> Automatic, "WorkingPrecision" -> Automatic, "Verbose" -> False};
+
+genericSeparated[s_, n_, k_, R_, SH_, orbit_, opts_List] := genericSeparated[s, n, k, R, SH, orbit, Sequence @@ opts];
+genericSeparated[s_, n_, k_, R_, SH_, orbit_, OptionsPattern[]] :=
+ Module[{d = genericOrbitData[R, orbit], kernels, rlabels, tlabels, index, coefFn, wp, wpNum, machine, tol, N0, maxLev, aw, w, mm,
+   coefVals, Cmat, levelQ, wt, frLevel, gtLevel, block, total, est, relerr, Ir = 0, It = 0, cur, er, et, result, verbose = OptionValue["Verbose"], res},
+  {kernels, rlabels, tlabels, index, coefFn} = genericSepData[s];
+  wp = genericWP[d, OptionValue["WorkingPrecision"]];
+  machine = (wp === MachinePrecision); wpNum = If[machine, $MachinePrecision, wp];
+  tol = Replace[OptionValue["Tolerance"], Automatic :> If[machine, 10^-12, 10^(2 - wpNum)]];
+  N0 = OptionValue["InitialGrid"];
+  maxLev = Max[0, Floor[Log2[OptionValue["MaxGrid"]/N0]]];
+  aw = SetPrecision[d["a"], wp]; w = SetPrecision[d["w"], wp]; mm = d["m"];
+
+  (* coefficient matrices for this mode: per kernel {rows, cols, C^T restricted to them} *)
+  coefVals = genericAtPrec[wp, coefFn @@ SetPrecision[{d["a"], d["w"], d["lam"], mm, d["E"], d["L"]}, wp]];
+  Cmat = Association[KeyValueMap[Function[{kern, idx}, Module[{rows = Union[idx[[2]]], cols = Union[idx[[3]]], ri, ci, M},
+       ri = AssociationThread[rows -> Range[Length[rows]]]; ci = AssociationThread[cols -> Range[Length[cols]]];
+       M = ConstantArray[SetPrecision[0, wp], {Length[cols], Length[rows]}];
+       Do[M[[ci[idx[[3, e]]], ri[idx[[2, e]]]]] += coefVals[[idx[[1, e]]]], {e, Length[idx[[1]]]}];
+       kern -> {rows, cols, M}]], index]];
+
+  levelQ[0] = Table[2 Pi j/N0, {j, 0, N0/2}];
+  levelQ[i_] := Table[2 Pi j/(N0 2^i), {j, 1, N0 2^(i - 1), 2}];
+  wt[q_] := If[q == 0 || q == Pi, 1/2, 1];
+  (* r-side functions of a level: {rv, {In, Up} x points x r labels};
+     r label {i, j, l, n, R1?, a}: r^i Delta^j Delta'^l K0^n R_(0|1) ur^a C_a(chi_r), C_even = 2 cos, C_odd = 2 I sin *)
+  frLevel[i_] := frLevel[i] = Module[{qs = levelQ[i], rv, wts},
+     rv = Table[genericRSide[d, R, n, wp, q], {q, qs}]; wts = Table[wt[q], {q, qs}];
+     {rv, genericAtPrec[wp, Module[{rr = rv[[All, 1]], urv = rv[[All, 2]], cr = 2 rv[[All, 7]], sr = 2 I rv[[All, 8]], pw, col, out},
+        pw[f_, 0] := ConstantArray[1, Length[rr]]; pw[f_, e_] := f^e;
+        col[lab_, rin_] := wts pw[rr, lab[[1]]] pw[rr^2 - 2 rr + aw^2, lab[[2]]] pw[2 (rr - 1), lab[[3]]] pw[(rr^2 + aw^2) w - mm aw, lab[[4]]]
+           rin pw[urv, lab[[6]]] If[EvenQ[lab[[6]]], cr, sr];
+        (* Do rather than Map: Map over >= 100 labels is auto-compiled, and the compiled-function cache keeps the Module symbols *)
+        out = ConstantArray[0, {2, Length[rlabels]}];
+        Do[With[{lab = rlabels[[c]]}, out[[io + 1, c]] = col[lab, If[lab[[5]] == 1, rv[[All, 4 + 2 io]], rv[[All, 3 + 2 io]]]]], {io, 0, 1}, {c, Length[rlabels]}];
+        Clear[pw, col]; Transpose /@ out]]}];
+  (* theta-side functions of a level: {tv, points x theta labels}; theta label {cos power, sin power, S1?, b} *)
+  gtLevel[j_] := gtLevel[j] = Module[{qs = levelQ[j], tv, wts},
+     tv = Table[genericThSide[d, SH, k, wp, q], {q, qs}]; wts = Table[wt[q], {q, qs}];
+     {tv, genericAtPrec[wp, Module[{c = tv[[All, 1]], sn = tv[[All, 2]], ut = tv[[All, 3]], ct = 2 tv[[All, 6]], st = 2 I tv[[All, 7]], pw, out},
+        pw[f_, 0] := ConstantArray[1, Length[c]]; pw[f_, e_] := f^e;
+        out = ConstantArray[0, Length[tlabels]];
+        Do[With[{lab = tlabels[[cc]]}, out[[cc]] = wts pw[c, lab[[1]]] pw[sn, lab[[2]]] If[lab[[3]] == 1, tv[[All, 5]], tv[[All, 4]]] pw[ut, lab[[4]]] If[EvenQ[lab[[4]]], ct, st]], {cc, Length[tlabels]}];
+        Clear[pw]; Transpose[out]]]}];
+  (* block of the unnormalised folded sum: {In, Up, Sum |In terms|} *)
+  block[i_, j_] := block[i, j] = Module[{rv, Fr, tv, Gt, zeta, tot = {0, 0, 0}},
+     {rv, Fr} = frLevel[i]; {tv, Gt} = gtLevel[j];
+     genericAtPrec[wp,
+      zeta = Outer[#1 - I aw #2 &, rv[[All, 1]], tv[[All, 1]]];
+      Do[Module[{K = If[kern[[1]] == "z", zeta^-kern[[2]], Conjugate[zeta]^-kern[[2]]], rows, cols, CT, T, X},
+         {rows, cols, CT} = Cmat[kern];
+         T = (K . Gt[[All, cols]]) . CT;
+         X = Fr[[1, All, rows]] T;
+         tot += {Total[X, 2], Total[Fr[[2, All, rows]] T, 2], Total[Abs[X], 2]}],
+       {kern, kernels}]];
+     tot];
+  total[ir_, it_] := Sum[block[i, j], {i, 0, ir}, {j, 0, it}]/(N0 2^ir N0 2^it);
+  est[ir_, it_] := total[ir, it][[1 ;; 2]];
+  relerr[x_, ir_, it_] := genericRelChange[x, est[ir, it], total[ir, it][[3]], wpNum, tol];
+
+  cur = est[0, 0];
+  While[True,
+   er = If[Ir < maxLev, relerr[est[Ir + 1, It], Ir, It], Infinity];
+   et = If[It < maxLev, relerr[est[Ir, It + 1], Ir, It], Infinity];
+   If[verbose, Print["Separated: N_r = ", N0 2^Ir, ", N_th = ", N0 2^It, "; relative change on doubling N_r ", N[er, 3], ", N_th ", N[et, 3]]];
+   If[er < tol && et < tol, result = est[Ir + 1, It] + est[Ir, It + 1] - cur; Break[]];
+   If[(er >= tol && Ir >= maxLev) || (et >= tol && It >= maxLev),
+    Message[ConvolveLorenzSource::nconv, {N0 2^Ir, N0 2^It}, N[Max[er, et], 3]]; result = cur; Break[]];
+   If[er >= tol, Ir++]; If[et >= tol, It++];
+   cur = est[Ir, It]];
+  res = genericAmplitudes[s, n, k, d, result];
+  Clear[levelQ, wt, frLevel, gtLevel, block, total, est, relerr];
+  res]
 
 
 (* ::Section::Closed:: *)
