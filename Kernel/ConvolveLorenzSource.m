@@ -73,9 +73,9 @@ ConvolveLorenzSource[s_Integer, l_Integer, m_Integer, n_Integer, k_Integer, R_, 
   e == 0,
     Return[ConvolveLorenzSourcePointParticleSpherical[s, k, R, S, orbit]];,
   Abs[x] == 1,
-    Return[ConvolveLorenzSourcePointParticleEccentric[s, k, R, S, orbit]];,
+    Return[ConvolveLorenzSourcePointParticleEccentric[s, n, R, S, orbit]];,
   True,
-    Return[ConvolveLorenzSourcePointParticleGeneric[s, k, R, S, orbit]];
+    Return[ConvolveLorenzSourcePointParticleGeneric[s, n,k, R, S, orbit]];
   ];
 ]
 
@@ -139,6 +139,7 @@ ConvolveLorenzSourcePointParticleEccentric[s:-1, n_Integer, R_, SH_, orbit_] :=
 
   m = R["In"]["m"];
   \[Omega] = R["In"]["\[Omega]"];
+  
   \[Lambda] = R["In"]["Eigenvalue"];
 
   W = wronskian[R["In"]];
@@ -193,8 +194,8 @@ ConvolveLorenzSourcePointParticleEccentric[s:-1, n_Integer, R_, SH_, orbit_] :=
   
   \[Xi] = m(\[CapitalDelta]\[Phi]r[qr0]-q\[Phi]0) - \[Omega](\[CapitalDelta]tr[qr0]-qt0) - n qr0;
   
-  ZIn = 2(-2)(Sqrt[2]/(I \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
-  ZUp = 2(-2)(Sqrt[2]/(I \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZIn = (-2)(Sqrt[2]/(I \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZUp = (-2)(Sqrt[2]/(I \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
 
   Clear[a, p, \[ScriptCapitalE], \[ScriptCapitalL], rpi, urpi, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalDelta]tr, \[CapitalDelta]\[Phi]r, qt0, qr0, q\[Theta]0, q\[Phi]0, m, \[Omega], \[Lambda], W, rq, \[Theta]0, urq, u\[Theta]0, S0, dS0, d2S0, L1, L2, L2S, L2p, L1Sp, L1L2S, integrand, \[Alpha]In, \[Alpha]Up, \[Xi], wpIn, wpUp];
   <| "\[ScriptCapitalI]" -> ZUp, "\[ScriptCapitalH]" -> ZIn |>
@@ -526,8 +527,8 @@ ConvolveLorenzSourcePointParticleEccentric[s:1, n_Integer, R_, SH_, orbit_] :=
   
   \[Xi] = m(\[CapitalDelta]\[Phi]r[qr0]-q\[Phi]0) - \[Omega](\[CapitalDelta]tr[qr0]-qt0) - n qr0;
   
-  ZIn = 2(-2)(Sqrt[2]/(I \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
-  ZUp = 2(-2)(Sqrt[2]/(I \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZIn = (-2)(Sqrt[2]/(I \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZUp = (-2)(Sqrt[2]/(I \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
 
   Clear[a, p, \[ScriptCapitalE], \[ScriptCapitalL], rpi, urpi, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalDelta]tr, \[CapitalDelta]\[Phi]r, qt0, qr0, q\[Theta]0, q\[Phi]0, m, \[Omega], \[Lambda], W, rq, \[Theta]0, urq, u\[Theta]0, S0, dS0, d2S0, L1, L2, L2S, L2p, L1Sp, L1L2S, integrand, \[Alpha]In, \[Alpha]Up, \[Xi], wpIn, wpUp];
   <| "\[ScriptCapitalI]" -> ZUp, "\[ScriptCapitalH]" -> ZIn |>
@@ -864,8 +865,8 @@ ConvolveLorenzSourcePointParticleEccentric[s:0, n_Integer, R_, SH_, orbit_] :=
   
   \[Xi] = m(\[CapitalDelta]\[Phi]r[qr0]-q\[Phi]0) - \[Omega](\[CapitalDelta]tr[qr0]-qt0) - n qr0;
   
-  ZIn = 2(-2)(I/(4 \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
-  ZUp = 2(-2)(I/(4 \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZIn = (-2)(I/(4 \[Omega])) \[Alpha]Up/W/\[CapitalUpsilon]t Exp[I \[Xi]];
+  ZUp = (-2)(I/(4 \[Omega])) \[Alpha]In/W/\[CapitalUpsilon]t Exp[I \[Xi]];
 
   Clear[a, p, \[ScriptCapitalE], \[ScriptCapitalL], rpi, urpi, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalDelta]tr, \[CapitalDelta]\[Phi]r, qt0, qr0, q\[Theta]0, q\[Phi]0, m, \[Omega], \[Lambda], W, rq, \[Theta]0, urq, u\[Theta]0, S0, dS0, d2S0, L1, L2, L2S, L2p, L1Sp, L1L2S, integrand, \[Alpha]In, \[Alpha]Up, \[Xi], wpIn, wpUp];
   <| "\[ScriptCapitalI]" -> ZUp, "\[ScriptCapitalH]" -> ZIn |>
@@ -984,7 +985,7 @@ ConvolveLorenzSourcePointParticleSpherical[s:0, k_Integer, R_, SH_, orbit_] :=
 ]
 
 
-(* ::Subsection:: *)
+(* ::Subsection::Closed:: *)
 (*s= 0 ( \[Chi] ) Generic*)
 
 
