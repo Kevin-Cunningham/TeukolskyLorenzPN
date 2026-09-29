@@ -1,1 +1,6 @@
 build
+.DS_Store
+
+# superseded prototypes (MST boundary data are now an option of KappaPointParticleMode)
+Kernel/LorenzKappaMST.wl
+Tests/KappaParticularMSTvsIntegrator.wls
