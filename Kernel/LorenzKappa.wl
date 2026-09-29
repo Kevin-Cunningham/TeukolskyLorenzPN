@@ -543,7 +543,7 @@ KappaPointParticleMode[l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeo
   AllTrue[orbit["Frequencies"], InexactNumberQ] :=
  Module[{bc = OptionValue["BoundaryCondition"], domain = OptionValue["Domain"], debug = OptionValue["Debug"], domainQ,
    a, p, e, x, prec, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta], \[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Theta], \[CapitalOmega]\[Phi], \[Omega], rMin, rMax, S, \[Lambda], \[Gamma], pars,
-   bcData, range, bcLoc, dom, internal, output, grid, mst, In, Up, W, C0, ampsIn, TRIn, TRUp, \[Kappa]TRIn, \[Kappa]TRUp,
+   bcData, range, bcLoc, dom, internal, output, grid, mst, inFns, upFns, W, C0, ampsIn, TRIn, TRUp, \[Kappa]TRIn, \[Kappa]TRUp,
    TraceIntegral, ZI, ZH, Z\[Kappa]I, Z\[Kappa]H, Z\[Chi]I, Z\[Chi]H, radial},
   {a, p, e, x} = orbit /@ {"a", "p", "e", "Inclination"};
 
@@ -571,27 +571,27 @@ KappaPointParticleMode[l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeo
   (* internal: r -> {{h, h'}, {kappa, kappa'}} for "In" and "Up", used for the source integrals; output: returned functions *)
   Switch[bc,
    "Series",
-    Module[{hI, dhI, k2I, dk2I, k0I, dk0I, rI, hH, dhH, k2H, dk2H, k0H, dk0H, rH, In, Up, PIn, PUp},
+    Module[{hI, dhI, k2I, dk2I, k0I, dk0I, rI, hH, dhH, k2H, dk2H, k0H, dk0H, rH, inSol, upSol, PIn, PUp},
      {k2I, dk2I, k0I, dk0I, hI, dhI, rI} = {"\[Kappa]2\[ScriptCapitalI]", "d\[Kappa]2\[ScriptCapitalI]", "\[Kappa]0\[ScriptCapitalI]", "d\[Kappa]0\[ScriptCapitalI]", "h\[ScriptCapitalI]", "dh\[ScriptCapitalI]", "r\[ScriptCapitalI]"} /. KappaUpBC[l, m, a, \[Omega], \[Lambda]];
      {k2H, dk2H, k0H, dk0H, hH, dhH, rH} = {"\[Kappa]2\[ScriptCapitalH]", "d\[Kappa]2\[ScriptCapitalH]", "\[Kappa]0\[ScriptCapitalH]", "d\[Kappa]0\[ScriptCapitalH]", "h\[ScriptCapitalH]", "dh\[ScriptCapitalH]", "r\[ScriptCapitalH]"} /. KappaInBC[l, m, a, \[Omega], \[Lambda]];
      If[debug, Print["Up boundary: ", rI, ", In boundary: ", rH]];
      dom = If[domainQ, SetPrecision[domain, prec], {rH, rI}];
-     {In, PIn} = integrateKappa["In", {rH, {hH, dhH}, {k2H + a^2 \[Gamma] k0H, dk2H + a^2 \[Gamma] dk0H}}, {dom[[1]], (11/10) rMax}, pars, prec];
-     {Up, PUp} = integrateKappa["Up", {rI, {hI, dhI}, {k2I + a^2 \[Gamma] k0I, dk2I + a^2 \[Gamma] dk0I}}, {(9/10) rMin, dom[[2]]}, pars, prec];
-     internal = output = <|"In" -> In, "Up" -> Up|>;
+     {inSol, PIn} = integrateKappa["In", {rH, {hH, dhH}, {k2H + a^2 \[Gamma] k0H, dk2H + a^2 \[Gamma] dk0H}}, {dom[[1]], (11/10) rMax}, pars, prec];
+     {upSol, PUp} = integrateKappa["Up", {rI, {hI, dhI}, {k2I + a^2 \[Gamma] k0I, dk2I + a^2 \[Gamma] dk0I}}, {(9/10) rMin, dom[[2]]}, pars, prec];
+     internal = output = <|"In" -> inSol, "Up" -> upSol|>;
      bcLoc = <|"In" -> rH, "Up" -> rI|>;
      grid = <|"In" -> PIn["Grid"], "Up" -> PUp["Grid"]|>],
    "MST",
-    Module[{wpM, In, Up, PIn, PUp},
+    Module[{wpM, inSol, upSol, PIn, PUp},
      wpM = If[NumericQ[OptionValue["MSTWorkingPrecision"]], OptionValue["MSTWorkingPrecision"], Max[prec + 20, 40]];
      mst = kappaMSTFunctions[l, m, a, \[Omega], \[Lambda], \[Gamma], wpM];
      Which[
       (* numerical solutions over the given domain, with MST data at its edges *)
       domainQ,
        dom = SetPrecision[domain, prec];
-       {In, PIn} = integrateKappa["In", {dom[[1]], Sequence @@ mst["In"][dom[[1]]]}, dom, pars, prec];
-       {Up, PUp} = integrateKappa["Up", {dom[[2]], Sequence @@ mst["Up"][dom[[2]]]}, dom, pars, prec];
-       internal = output = <|"In" -> In, "Up" -> Up|>;
+       {inSol, PIn} = integrateKappa["In", {dom[[1]], Sequence @@ mst["In"][dom[[1]]]}, dom, pars, prec];
+       {upSol, PUp} = integrateKappa["Up", {dom[[2]], Sequence @@ mst["Up"][dom[[2]]]}, dom, pars, prec];
+       internal = output = <|"In" -> inSol, "Up" -> upSol|>;
        bcLoc = <|"In" -> dom[[1]], "Up" -> dom[[2]]|>;
        grid = <|"In" -> PIn["Grid"], "Up" -> PUp["Grid"]|>,
       (* fixed radius: the source integrals only need the solutions at r = p, so use MST throughout *)
@@ -604,19 +604,19 @@ KappaPointParticleMode[l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeo
        dom = All;
        Module[{eps = 2/10^Floor[prec], r1, r2},
         {r1, r2} = SetPrecision[{(1 - eps) rMin, (1 + eps) rMax}, prec];
-        {In, PIn} = integrateKappa["In", {r1, Sequence @@ mst["In"][r1]}, {r1, r2}, pars, prec];
-        {Up, PUp} = integrateKappa["Up", {r2, Sequence @@ mst["Up"][r2]}, {r1, r2}, pars, prec];
-        internal = <|"In" -> In, "Up" -> Up|>;
+        {inSol, PIn} = integrateKappa["In", {r1, Sequence @@ mst["In"][r1]}, {r1, r2}, pars, prec];
+        {upSol, PUp} = integrateKappa["Up", {r2, Sequence @@ mst["Up"][r2]}, {r1, r2}, pars, prec];
+        internal = <|"In" -> inSol, "Up" -> upSol|>;
         bcLoc = <|"In" -> r1, "Up" -> r2|>];
        output = <|"In" -> mst["In"], "Up" -> mst["Up"]|>;
        grid = None]]];
 
   radial[f_, bcn_] := <|"h" -> component[f[bcn], 1, 1], "dh" -> component[f[bcn], 1, 2], "\[Kappa]" -> component[f[bcn], 2, 1], "d\[Kappa]" -> component[f[bcn], 2, 2]|>;
-  {In, Up} = {radial[internal, "In"], radial[internal, "Up"]};
+  {inFns, upFns} = {radial[internal, "In"], radial[internal, "Up"]};
 
   (* Wronskian of the h's and the kappa correction at r = p *)
-  W = (p^2-2p+a^2)(In["h"][p] Up["dh"][p] - Up["h"][p] In["dh"][p]);
-  C0 = (p^2-2p+a^2)(In["h"][p] Up["d\[Kappa]"][p] - In["dh"][p] Up["\[Kappa]"][p] - Up["h"][p] In["d\[Kappa]"][p] + Up["dh"][p] In["\[Kappa]"][p]);
+  W = (p^2-2p+a^2)(inFns["h"][p] upFns["dh"][p] - upFns["h"][p] inFns["dh"][p]);
+  C0 = (p^2-2p+a^2)(inFns["h"][p] upFns["d\[Kappa]"][p] - inFns["dh"][p] upFns["\[Kappa]"][p] - upFns["h"][p] inFns["d\[Kappa]"][p] + upFns["dh"][p] inFns["\[Kappa]"][p]);
   (* the source integrals take the Wronskian from the In amplitudes: with MST use the Wronskian of the h's themselves *)
   ampsIn = If[bc === "Series", TeukolskyRadial[0, l, m, a, \[Omega]]["In"]["Amplitudes"], <|"Incidence" -> W/(2 I \[Omega])|>];
 
@@ -625,7 +625,7 @@ KappaPointParticleMode[l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeo
      Association["s" -> 0, "l" -> l, "m" -> m, "a" -> a, "\[Omega]" -> \[Omega], "Eigenvalue" -> \[Lambda],
       "BoundaryConditions" -> spec[[1]], "Domain" -> If[dom === All, {rMin, rMax}, dom], If[spec[[1]] === "In", "Amplitudes" -> ampsIn, Nothing],
       "RadialFunction" -> spec[[2]]]],
-    {spec, {{"In", In["h"]}, {"Up", Up["h"]}, {"In", In["\[Kappa]"]}, {"Up", Up["\[Kappa]"]}}}];
+    {spec, {{"In", inFns["h"]}, {"Up", upFns["h"]}, {"In", inFns["\[Kappa]"]}, {"Up", upFns["\[Kappa]"]}}}];
 
   If[debug, Print["Source integrals"]];
   TraceIntegral = ConvolveKappaSource[0, l, m, n, k, <|"In" -> TRIn, "Up" -> TRUp|>, S, orbit];
