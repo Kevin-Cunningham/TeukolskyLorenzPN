@@ -486,6 +486,20 @@ kappaMSTFunctions[l_, m_, a_, \[Omega]_, \[Lambda]_, \[Gamma]_, wp_] :=
 (* component {i, j} of the MST functions as a function of r (or a list of r) *)
 mstComponent[f_, i_, j_] := Function[r, If[ListQ[r], f[#][[i, j]] & /@ r, f[r][[i, j]]]];
 
+(* {{h, h'}, {kappa, kappa'}} from MST at r0, or $Failed if the evaluation fails or is less accurate than the rest of the
+   calculation aims for: 0.7 prec digits, the goal of the numerical integration and the tolerance of the series data.
+   (The data cannot exceed the precision of a, omega and lambda, so prec itself is not a usable threshold.) *)
+mstBoundaryData[f_, r0_, prec_] := Module[{v = Quiet[Check[f[r0], $Failed]]},
+  If[v === $Failed || !AllTrue[Flatten[v], NumericQ] || Min[Precision /@ Flatten[v]] < 0.7 prec, $Failed, v]];
+
+(* {r0, {h, h'}, {kappa, kappa'}} from the asymptotic series (near the horizon for "In", at large r for "Up") *)
+seriesBoundaryData["In", l_, m_, a_, \[Omega]_, \[Lambda]_, \[Gamma]_] := With[{bc = KappaInBC[l, m, a, \[Omega], \[Lambda]]},
+  {bc["r\[ScriptCapitalH]"], {bc["h\[ScriptCapitalH]"], bc["dh\[ScriptCapitalH]"]},
+   {bc["\[Kappa]2\[ScriptCapitalH]"] + a^2 \[Gamma] bc["\[Kappa]0\[ScriptCapitalH]"], bc["d\[Kappa]2\[ScriptCapitalH]"] + a^2 \[Gamma] bc["d\[Kappa]0\[ScriptCapitalH]"]}}];
+seriesBoundaryData["Up", l_, m_, a_, \[Omega]_, \[Lambda]_, \[Gamma]_] := With[{bc = KappaUpBC[l, m, a, \[Omega], \[Lambda]]},
+  {bc["r\[ScriptCapitalI]"], {bc["h\[ScriptCapitalI]"], bc["dh\[ScriptCapitalI]"]},
+   {bc["\[Kappa]2\[ScriptCapitalI]"] + a^2 \[Gamma] bc["\[Kappa]0\[ScriptCapitalI]"], bc["d\[Kappa]2\[ScriptCapitalI]"] + a^2 \[Gamma] bc["d\[Kappa]0\[ScriptCapitalI]"]}}];
+
 
 (* ::Section:: *)
 (*Numerical integration*)
@@ -537,13 +551,14 @@ KappaPointParticleMode::bc = "\"BoundaryCondition\" must be \"MST\" or \"Series\
 KappaPointParticleMode::domain = "\"Domain\" must be Automatic or a list of two numbers, not `1`.";
 KappaPointParticleMode::mode = "Mode (n, k) = (`1`, `2`) is not valid for a `3` orbit.";
 KappaPointParticleMode::mino = "The orbit must be parametrized by Mino time, not `1`.";
+KappaPointParticleMode::mstbc = "The MST boundary data for the \"`1`\" solution at r = `2` are less accurate than the numerical integration (0.7 of the `3` digits of the input); using the series boundary data for that solution instead. A larger \"MSTWorkingPrecision\" may avoid this.";
 
 
 KappaPointParticleMode[l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /;
   AllTrue[orbit["Frequencies"], InexactNumberQ] :=
  Module[{bc = OptionValue["BoundaryCondition"], domain = OptionValue["Domain"], debug = OptionValue["Debug"], domainQ,
    a, p, e, x, prec, \[CapitalUpsilon]t, \[CapitalUpsilon]r, \[CapitalUpsilon]\[Theta], \[CapitalUpsilon]\[Phi], \[CapitalOmega]r, \[CapitalOmega]\[Theta], \[CapitalOmega]\[Phi], \[Omega], rMin, rMax, S, \[Lambda], \[Gamma], pars,
-   bcData, range, bcLoc, dom, internal, output, grid, mst, inFns, upFns, W, C0, ampsIn, TRIn, TRUp, \[Kappa]TRIn, \[Kappa]TRUp,
+   bcData, range, bcLoc, bcSource, dom, internal, output, grid, mst, inFns, upFns, W, C0, ampsIn, TRIn, TRUp, \[Kappa]TRIn, \[Kappa]TRUp,
    TraceIntegral, ZI, ZH, Z\[Kappa]I, Z\[Kappa]H, Z\[Chi]I, Z\[Chi]H, radial},
   {a, p, e, x} = orbit /@ {"a", "p", "e", "Inclination"};
 
@@ -580,36 +595,49 @@ KappaPointParticleMode[l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeo
      {upSol, PUp} = integrateKappa["Up", {rI, {hI, dhI}, {k2I + a^2 \[Gamma] k0I, dk2I + a^2 \[Gamma] dk0I}}, {(9/10) rMin, dom[[2]]}, pars, prec];
      internal = output = <|"In" -> inSol, "Up" -> upSol|>;
      bcLoc = <|"In" -> rH, "Up" -> rI|>;
-     grid = <|"In" -> PIn["Grid"], "Up" -> PUp["Grid"]|>],
+     grid = <|"In" -> PIn["Grid"], "Up" -> PUp["Grid"]|>;
+     bcSource = <|"In" -> "Series", "Up" -> "Series"|>],
    "MST",
-    Module[{wpM, inSol, upSol, PIn, PUp},
+    Module[{wpM, range, bcR, info, needNumeric, sol, P},
      wpM = If[NumericQ[OptionValue["MSTWorkingPrecision"]], OptionValue["MSTWorkingPrecision"], Max[prec + 20, 40]];
      mst = kappaMSTFunctions[l, m, a, \[Omega], \[Lambda], \[Gamma], wpM];
+     (* where each solution's boundary data are taken, and the range the numerical solutions must cover:
+        - with "Domain": its edges;
+        - fixed radius (e = 0): r = p, where MST is used directly (the range is only needed for a fallback);
+        - eccentric/generic: the edges of the radial libration region, for the source integrals *)
      Which[
-      (* numerical solutions over the given domain, with MST data at its edges *)
       domainQ,
-       dom = SetPrecision[domain, prec];
-       {inSol, PIn} = integrateKappa["In", {dom[[1]], Sequence @@ mst["In"][dom[[1]]]}, dom, pars, prec];
-       {upSol, PUp} = integrateKappa["Up", {dom[[2]], Sequence @@ mst["Up"][dom[[2]]]}, dom, pars, prec];
-       internal = output = <|"In" -> inSol, "Up" -> upSol|>;
-       bcLoc = <|"In" -> dom[[1]], "Up" -> dom[[2]]|>;
-       grid = <|"In" -> PIn["Grid"], "Up" -> PUp["Grid"]|>,
-      (* fixed radius: the source integrals only need the solutions at r = p, so use MST throughout *)
+       dom = range = SetPrecision[domain, prec]; bcR = <|"In" -> range[[1]], "Up" -> range[[2]]|>,
       e == 0,
-       dom = All;
-       internal = output = <|"In" -> mst["In"], "Up" -> mst["Up"]|>;
-       bcLoc = <|"In" -> None, "Up" -> None|>; grid = None,
-      (* eccentric/generic: numerical solutions over the orbit's radial range for the source integrals, MST for the output *)
+       dom = All; range = SetPrecision[{(9/10) p, (11/10) p}, prec]; bcR = <|"In" -> p, "Up" -> p|>,
       True,
-       dom = All;
-       Module[{eps = 2/10^Floor[prec], r1, r2},
-        {r1, r2} = SetPrecision[{(1 - eps) rMin, (1 + eps) rMax}, prec];
-        {inSol, PIn} = integrateKappa["In", {r1, Sequence @@ mst["In"][r1]}, {r1, r2}, pars, prec];
-        {upSol, PUp} = integrateKappa["Up", {r2, Sequence @@ mst["Up"][r2]}, {r1, r2}, pars, prec];
-        internal = <|"In" -> inSol, "Up" -> upSol|>;
-        bcLoc = <|"In" -> r1, "Up" -> r2|>];
-       output = <|"In" -> mst["In"], "Up" -> mst["Up"]|>;
-       grid = None]]];
+       dom = All; range = SetPrecision[{(1 - 2/10^Floor[prec]) rMin, (1 + 2/10^Floor[prec]) rMax}, prec];
+       bcR = <|"In" -> range[[1]], "Up" -> range[[2]]|>];
+     (* MST boundary data, or the series data for a solution whose MST data are not accurate enough there
+        (e.g. "In" far from the horizon, where the MST series loses ~0.9 digits per unit of omega (r - r+)) *)
+     Do[
+      info[bcn] = With[{v = mstBoundaryData[mst[bcn], bcR[bcn], prec]},
+        If[v === $Failed,
+         Message[KappaPointParticleMode::mstbc, bcn, N[bcR[bcn], 6], prec];
+         <|"Source" -> "Series", "Data" -> seriesBoundaryData[bcn, l, m, a, \[Omega], \[Lambda], \[Gamma]]|>,
+         <|"Source" -> "MST", "Data" -> Prepend[v, bcR[bcn]]|>]],
+      {bcn, {"In", "Up"}}];
+     internal = output = bcLoc = grid = <||>;
+     Do[
+      needNumeric = domainQ || e != 0 || info[bcn]["Source"] === "Series";
+      If[needNumeric,
+       With[{r0 = info[bcn]["Data"][[1]]},
+        {sol, P} = integrateKappa[bcn, info[bcn]["Data"], {Min[r0, range[[1]]], Max[r0, range[[2]]]}, pars, prec];
+        internal[bcn] = sol;
+        (* returned functions: numerical with a domain or after a fallback, otherwise MST *)
+        output[bcn] = If[domainQ || info[bcn]["Source"] === "Series", sol, mst[bcn]];
+        bcLoc[bcn] = r0; grid[bcn] = P["Grid"]],
+       internal[bcn] = output[bcn] = mst[bcn]; bcLoc[bcn] = None; grid[bcn] = None],
+      {bcn, {"In", "Up"}}];
+     (* without a domain, a solution that fell back to the series is only available over the integration range *)
+     If[!domainQ && MemberQ[{info["In"]["Source"], info["Up"]["Source"]}, "Series"], dom = range];
+     If[AllTrue[Values[grid], # === None &], grid = None];
+     bcSource = <|"In" -> info["In"]["Source"], "Up" -> info["Up"]["Source"]|>]];
 
   radial[f_, bcn_] := <|"h" -> component[f[bcn], 1, 1], "dh" -> component[f[bcn], 1, 2], "\[Kappa]" -> component[f[bcn], 2, 1], "d\[Kappa]" -> component[f[bcn], 2, 2]|>;
   {inFns, upFns} = {radial[internal, "In"], radial[internal, "Up"]};
@@ -650,6 +678,7 @@ KappaPointParticleMode[l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeo
     "Amplitudes" -> <|"\[ScriptCapitalI]" -> ZI, "\[ScriptCapitalH]" -> ZH, "\[Chi]" -> <|"\[ScriptCapitalI]" -> Z\[Chi]I, "\[ScriptCapitalH]" -> Z\[Chi]H|>, "\[Kappa]" -> <|"\[ScriptCapitalI]" -> Z\[Kappa]I, "\[ScriptCapitalH]" -> Z\[Kappa]H|>|>,
     "Grid" -> grid,
     "BoundaryLocations" -> bcLoc,
+    "BoundaryDataSource" -> bcSource,
     "NewAmps" -> {Z\[Kappa]I, Z\[Kappa]H},
     "OffDiagonal" -> TraceIntegral
    |>]]
