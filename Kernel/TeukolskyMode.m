@@ -80,7 +80,7 @@ SyntaxInformation[TeukolskyPointParticleMode] =
  {"ArgumentsPattern" -> {_, _, _, _., _., _, OptionsPattern[]}};
 
 
-Options[TeukolskyPointParticleMode] = {"Domain" -> Automatic, "SourceType" -> Automatic};
+Options[TeukolskyPointParticleMode] = {"Domain" -> Automatic, "SourceType" -> Automatic, "SphericalTerms" -> Automatic};
 
 
 TeukolskyPointParticleMode[s_Integer, l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /; AllTrue[orbit["Frequencies"], InexactNumberQ] :=
@@ -151,7 +151,9 @@ TeukolskyPointParticleMode[s_Integer, l_Integer, m_Integer, n_Integer, k_Integer
     rmin = rmax = p;
   ];
   
-  S = SpinWeightedSpheroidalHarmonicS[s, l, m, a \[Omega]];
+  S = If[IntegerQ[OptionValue["SphericalTerms"]],
+    SpinWeightedSpheroidalHarmonicS[s, l, m, a \[Omega], Method -> {"SphericalExpansion", "NumTerms" -> OptionValue["SphericalTerms"]}],
+    SpinWeightedSpheroidalHarmonicS[s, l, m, a \[Omega]]];
 
   Switch[type,
     "Weyl" | "Maxwell" | "Scalar",
