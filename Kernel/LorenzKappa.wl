@@ -40,6 +40,10 @@ BeginPackage["Teukolsky`LorenzKappa`",
 	 "SpinWeightedSpheroidalHarmonics`"}
 ];
 
+(* the symbols are protected at the end of this file; on a reload they are unprotected first, so that the usage
+   messages and definitions below can be set again *)
+ClearAttributes[{KappaPointParticleMode, \[Kappa]ParticularSolution, KappaParticularMode, GammaCoupling}, {Protected, ReadProtected}];
+
 KappaPointParticleMode::usage = "KappaPointParticleMode[l, m, orbit] (circular), KappaPointParticleMode[l, m, n, orbit] (eccentric), "<>
   "KappaPointParticleMode[l, m, k, orbit] (spherical) or KappaPointParticleMode[l, m, n, k, orbit] gives the particular solution of "<>
   "the Lorenz-gauge kappa equation sourced by a point particle, as a KappaParticularMode. Options: \"BoundaryCondition\" -> \"MST\" "<>
