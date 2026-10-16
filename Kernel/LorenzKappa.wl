@@ -97,15 +97,28 @@ If[EvenQ[l+j],
 
 (* ::Text:: *)
 (*Asymptotic series for h, kappa2 and kappa0 near the horizon (KappaInBC) and at large r (KappaUpBC). The expansion point*)
-(*is moved (outwards for Up, towards the horizon for In) until the series converge. They solve R kappa = (1/2)(r^2 h) and*)
+(*is moved (outwards for Up, towards the horizon for In) until all three series converge. They solve R kappa = (1/2)(r^2 h) and*)
 (*R kappa0 = (1/2) h, with h normalised as dh[0] = 1 (In) and ch[0] = 1 (Up).*)
+(*The horizon series starts an eighth of the way to its radius of convergence r+ - r- (it used to start at r+ + 10^-6, which*)
+(*cost the integration 2 - 3 times as many steps and the stiff branch of StiffnessSwitching near the horizon). The series*)
+(*are summed at the fixed working precision of the input (the largest precision of a, omega and lambda, which is that of a*)
+(*unless a is an exact 0; omega can carry a few digits less, e.g. 27.7 of 32 for an eccentric orbit):*)
+(*with significance arithmetic the tracked precision of the kappa coefficients of the horizon series falls by ~1.5 digits*)
+(*per term in Kerr, although their values stay correct, so that beyond ~20 terms the sums were wrong.*)
 
 
 KappaUpBC[l_,m_,a_,\[Omega]_,\[Lambda]_]:=KappaUpBC[l,m,a,\[Omega],\[Lambda],(l+1/2)/Abs[\[Omega]]];
-KappaInBC[l_,m_,a_,\[Omega]_,\[Lambda]_]:=KappaInBC[l,m,a,\[Omega],\[Lambda],10^-6];
+KappaInBC[l_,m_,a_,\[Omega]_,\[Lambda]_]:=KappaInBC[l,m,a,\[Omega],\[Lambda],Sqrt[1-a^2]/4];
+KappaUpBC[l_,m_,a_,\[Omega]_,\[Lambda]_,firstguess_]:=With[{wp = seriesPrecision[a, \[Omega], \[Lambda]]}, fixedPrecision[kappaUpSeries[l,m,a,\[Omega],\[Lambda],firstguess,wp], wp]];
+KappaInBC[l_,m_,a_,\[Omega]_,\[Lambda]_,firstguess_]:=With[{wp = seriesPrecision[a, \[Omega], \[Lambda]]}, fixedPrecision[kappaInSeries[l,m,a,\[Omega],\[Lambda],firstguess,wp], wp]];
+
+seriesPrecision[x__] := If[MemberQ[Precision /@ {x}, MachinePrecision], MachinePrecision, Max[DeleteCases[Precision /@ {x}, Infinity]]];
+SetAttributes[fixedPrecision, HoldFirst];
+fixedPrecision[expr_, MachinePrecision] := expr;
+fixedPrecision[expr_, wp_] := Block[{$MinPrecision = wp, $MaxPrecision = wp}, expr];
 
 
-KappaUpBC[l_,m_,a_,\[Omega]_,\[Lambda]_,firstguess_]:=Module[{ch,c\[Kappa]2,c\[Kappa]0,\[Beta]up,d\[Beta]up,h\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalI],dh\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],r\[ScriptCapitalI],rInit,nInit,n,tol,Num\[ScriptCapitalI]Terms,hSumOld,
+kappaUpSeries[l_,m_,a_,\[Omega]_,\[Lambda]_,firstguess_,wp_]:=Module[{ch,c\[Kappa]2,c\[Kappa]0,\[Beta]up,d\[Beta]up,h\[ScriptCapitalI],\[Kappa]2\[ScriptCapitalI],\[Kappa]0\[ScriptCapitalI],dh\[ScriptCapitalI],d\[Kappa]2\[ScriptCapitalI],d\[Kappa]0\[ScriptCapitalI],r\[ScriptCapitalI],rInit,nInit,n,tol,Num\[ScriptCapitalI]Terms,hSumOld,
 hSumNew,\[Kappa]2SumOld,\[Kappa]2SumNew,\[Kappa]0SumOld,\[Kappa]0SumNew},
 rInit =firstguess;
 nInit=10;
@@ -125,14 +138,14 @@ ch[i_]/;i<0=0;
 (*Evaluate BCs numerically*)
 n=nInit;
 r\[ScriptCapitalI] = rInit;
-tol = 10^(-(7/10)Precision[a]); (* Slightly arbitrary but fine for now *)
+tol = 10^(-(7/10)wp); (* Slightly arbitrary but fine for now *)
 hSumOld = Sum[r\[ScriptCapitalI]^-i ch[i],{i,0,n-1}];
 hSumNew = Sum[r\[ScriptCapitalI]^-i ch[i],{i,0,n}];
 \[Kappa]2SumOld = Sum[r\[ScriptCapitalI]^-i c\[Kappa]2[i],{i,0,n-1}];
 \[Kappa]2SumNew = Sum[r\[ScriptCapitalI]^-i c\[Kappa]2[i],{i,0,n}];
 \[Kappa]0SumOld = Sum[r\[ScriptCapitalI]^-i c\[Kappa]0[i],{i,0,n-1}];
 \[Kappa]0SumNew = Sum[r\[ScriptCapitalI]^-i c\[Kappa]0[i],{i,0,n}];
-While[Abs[1-hSumNew/hSumOld]>tol &&Abs[1-\[Kappa]2SumNew/\[Kappa]2SumOld]>tol&&Abs[1-\[Kappa]0SumNew/\[Kappa]0SumOld]>tol,
+While[Abs[1-hSumNew/hSumOld]>tol ||Abs[1-\[Kappa]2SumNew/\[Kappa]2SumOld]>tol||Abs[1-\[Kappa]0SumNew/\[Kappa]0SumOld]>tol,
 n+=1;
 hSumOld = hSumNew;
 hSumNew = Sum[r\[ScriptCapitalI]^-i ch[i],{i,0,n}];
@@ -171,12 +184,12 @@ hSumNew = Sum[r\[ScriptCapitalI]^-i ch[i],{i,0,n}];
 
 
 
-KappaInBC[l_,m_,a_,\[Omega]_,\[Lambda]_,firstguess_]:=Module[{Num\[ScriptCapitalH]Terms,rp,rm,\[CapitalOmega]p, dh,d\[Kappa]2,d\[Kappa]0,\[Beta]in,d\[Beta]in,h\[ScriptCapitalH],\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalH],dh\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Delta]Init,r\[ScriptCapitalH],nInit,n,\[Delta],tol,hSumOld,hSumNew,\[Kappa]2SumOld,\[Kappa]2SumNew,\[Kappa]0SumOld,\[Kappa]0SumNew},
+kappaInSeries[l_,m_,a_,\[Omega]_,\[Lambda]_,firstguess_,wp_]:=Module[{Num\[ScriptCapitalH]Terms,rp,rm,\[CapitalOmega]p, dh,d\[Kappa]2,d\[Kappa]0,\[Beta]in,d\[Beta]in,h\[ScriptCapitalH],\[Kappa]2\[ScriptCapitalH],\[Kappa]0\[ScriptCapitalH],dh\[ScriptCapitalH],d\[Kappa]2\[ScriptCapitalH],d\[Kappa]0\[ScriptCapitalH],\[Delta]Init,r\[ScriptCapitalH],nInit,n,\[Delta],tol,hSumOld,hSumNew,\[Kappa]2SumOld,\[Kappa]2SumNew,\[Kappa]0SumOld,\[Kappa]0SumNew},
 	rp = 1+Sqrt[1-a^2];
 	rm = 1-Sqrt[1-a^2];
 	\[CapitalOmega]p = \[Omega] - (a m)/(2 rp);
 	
-\[Delta]Init =SetPrecision[firstguess,Precision[a]];
+\[Delta]Init =SetPrecision[firstguess,wp];
 nInit=10;
 	(*Recursion relations: Horizon*)
   (*h*)
@@ -192,14 +205,14 @@ nInit=10;
   
 n=nInit;
 \[Delta] = \[Delta]Init;
-tol = 10^(-(7/10)Precision[a]);
+tol = 10^(-(7/10)wp);
 hSumOld = Sum[\[Delta]^i dh[i],{i,0,n-1}];
 hSumNew = Sum[\[Delta]^i dh[i],{i,0,n}];
 \[Kappa]2SumOld = Sum[\[Delta]^(i+1) d\[Kappa]2[i],{i,0,n-1}];
 \[Kappa]2SumNew = Sum[\[Delta]^(i+1) d\[Kappa]2[i],{i,0,n}];
 \[Kappa]0SumOld = Sum[\[Delta]^(i+1) d\[Kappa]0[i],{i,0,n-1}];
 \[Kappa]0SumNew = Sum[\[Delta]^(i+1) d\[Kappa]0[i],{i,0,n}];
-While[Abs[1-hSumNew/hSumOld]>tol &&Abs[1-\[Kappa]2SumNew/\[Kappa]2SumOld]>tol&&Abs[1-\[Kappa]0SumNew/\[Kappa]0SumOld]>tol,
+While[Abs[1-hSumNew/hSumOld]>tol ||Abs[1-\[Kappa]2SumNew/\[Kappa]2SumOld]>tol||Abs[1-\[Kappa]0SumNew/\[Kappa]0SumOld]>tol,
 (*Print[{n,\[Delta]}];*)
 n+=1;
 hSumOld = hSumNew;
@@ -510,32 +523,37 @@ seriesBoundaryData["Up", l_, m_, a_, \[Omega]_, \[Lambda]_, \[Gamma]_] := With[{
 
 
 (* ::Text:: *)
-(*kappa = r^-1 e^{-/+ i w r* + i m phiReg} P and h = r^-1 e^{-/+ i w r* + i m phiReg} Q (upper sign In, lower sign Up). P and Q*)
-(*satisfy the systems below (R kappa = (1/2)(r^2 + a^2 gamma) h, R h = 0).*)
+(*kappa = e^{-/+ i w r* + i m phiReg} P and h = r^-1 e^{-/+ i w r* + i m phiReg} Q (upper sign In, lower sign Up). P and Q*)
+(*satisfy the systems below (R kappa = (1/2)(r^2 + a^2 gamma) h, R h = 0). Without the r^-1 on kappa (the P equations are*)
+(*those of r P in the earlier version, where kappa carried r^-1 like h) the integration is ~10% faster.*)
 
 
-odeSystem["In"][P_, Q_, r_, a_, m_, \[Omega]_, \[Lambda]_, \[Gamma]_] := {-(((a^2+(-2+r) r) Q[r] (r^2+a^2 \[Gamma]))/(2 r^4))+((a^2+(-2+r) r)^2 (a^2+2 (-1+Sqrt[1-a^2])-r (-2+2 Sqrt[1-a^2]+r)) (P[r] (-((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda])))+2 a r (-I a^3-I a (-2+r) r) \[Omega])+r (a^2+(-2+r) r) (-2 I (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][P][r]-r (a^2+(-2+r) r) Derivative[2][P][r])))/((1+Sqrt[1-a^2]-r)^2 r^6 (-1+Sqrt[1-a^2]+r)^4)==0,1/r^6 Q[r] ((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (I a^3+I a (-2+r) r) \[Omega])+(2 I (a^2+(-2+r) r) (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][Q][r])/r^5+((a^2+(-2+r) r)^2 Derivative[2][Q][r])/r^4==0};
-odeSystem["Up"][P_, Q_, r_, a_, m_, \[Omega]_, \[Lambda]_, \[Gamma]_] := {1/r (a^2+(-2+r) r) (-2+a^2+2 Sqrt[1-a^2]+2 r-2 Sqrt[1-a^2] r-r^2) (2 ((-2+r) r^2 (2+r \[Lambda])+a^4 (-2+2 I r \[Omega])+2 a^3 m r (I+2 r \[Omega])+a^2 r (6+r (-2+\[Lambda]-4 I \[Omega])+2 I r^2 \[Omega])+2 a m r^2 (-2 I+I r+2 r^2 \[Omega])) P[r]+r (a^2+(-2+r) r) ((r^3+a^2 r \[Gamma]) Q[r]-4 I (a m r+a^2 (I+r \[Omega])+r (-I+r^2 \[Omega])) Derivative[1][P][r]-2 r (a^2+(-2+r) r) Derivative[2][P][r]))==0,1/r^6 (((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (-I a^3-2 a^2 m r-I a (-2+r) r-2 m r^3) \[Omega]) Q[r]+2 I r (a^2+(-2+r) r) (a m r+a^2 (I+r \[Omega])+r (-I+r^2 \[Omega])) Derivative[1][Q][r]+r^2 (a^2+(-2+r) r)^2 Derivative[2][Q][r])==0};
+odeSystem["In"][P_, Q_, r_, a_, m_, \[Omega]_, \[Lambda]_, \[Gamma]_] := {2 r (a^2+(-2+r) r) Derivative[2][P][r]+4 r (-1+I a m+r-I a^2 \[Omega]-I r^2 \[Omega]) Derivative[1][P][r]-2 r (\[Lambda]+2 I r \[Omega]) P[r]-(r^2+a^2 \[Gamma]) Q[r]==0,1/r^6 Q[r] ((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (I a^3+I a (-2+r) r) \[Omega])+(2 I (a^2+(-2+r) r) (I a^2-I r+a m r-r (a^2+r^2) \[Omega]) Derivative[1][Q][r])/r^5+((a^2+(-2+r) r)^2 Derivative[2][Q][r])/r^4==0};
+odeSystem["Up"][P_, Q_, r_, a_, m_, \[Omega]_, \[Lambda]_, \[Gamma]_] := {2 r (a^2+(-2+r) r)^2 Derivative[2][P][r]+4 r (a^2+(-2+r) r) (-1+I a m+r+I a^2 \[Omega]+I r^2 \[Omega]) Derivative[1][P][r]-2 r (4 a^3 m \[Omega]+4 a m r^2 \[Omega]+(a^2+(-2+r) r) (\[Lambda]-2 I r \[Omega])) P[r]-(a^2+(-2+r) r) (r^2+a^2 \[Gamma]) Q[r]==0,1/r^6 (((a^2+(-2+r) r) (2 a^2-2 I a m r-r (2+r \[Lambda]))+2 a r (-I a^3-2 a^2 m r-I a (-2+r) r-2 m r^3) \[Omega]) Q[r]+2 I r (a^2+(-2+r) r) (a m r+a^2 (I+r \[Omega])+r (-I+r^2 \[Omega])) Derivative[1][Q][r]+r^2 (a^2+(-2+r) r)^2 Derivative[2][Q][r])==0};
 
-(* {f, f'} -> {F, F'} with F = r e^{sg i w r* - i m phiReg} f, sg = +1 (In) or -1 (Up), and back *)
-toPQ[sg_, {f_, df_}, r_, a_, m_, \[Omega]_] := With[{ph = E^(sg I \[Omega] rs[r, a] - I m \[Phi]Reg[r, a]), \[CapitalDelta] = r^2 - 2 r + a^2},
-  {ph r f, ph (r \[CapitalDelta] df + f (-I a m r + a^2 (1 + sg I r \[Omega]) + r (-2 + r + sg I r^2 \[Omega])))/\[CapitalDelta]}];
-fromPQ[sg_, {F_, dF_}, r_, a_, m_, \[Omega]_] := With[{ph = E^(-sg I \[Omega] rs[r, a] + I m \[Phi]Reg[r, a]), \[CapitalDelta] = r^2 - 2 r + a^2},
-  {ph F/r, ph ((I a m r + a^2 (-1 - sg I r \[Omega]) + r (2 - r - sg I r^2 \[Omega])) F + r \[CapitalDelta] dF)/(r^2 \[CapitalDelta])}];
+(* {f, f'} -> {F, F'} with F = r^k e^{sg i w r* - i m phiReg} f, sg = +1 (In) or -1 (Up), k = 1 (h) or 0 (kappa), and back *)
+toPQ[sg_, k_, {f_, df_}, r_, a_, m_, \[Omega]_] := With[{F = r^k E^(sg I \[Omega] rs[r, a] - I m \[Phi]Reg[r, a]),
+    g = k/r + (sg I \[Omega] (r^2 + a^2) - I m a)/(r^2 - 2 r + a^2)}, {F f, F (df + g f)}];
+fromPQ[sg_, k_, {F_, dF_}, r_, a_, m_, \[Omega]_] := With[{iF = r^-k E^(-sg I \[Omega] rs[r, a] + I m \[Phi]Reg[r, a]),
+    g = k/r + (sg I \[Omega] (r^2 + a^2) - I m a)/(r^2 - 2 r + a^2)}, {iF F, iF (dF - g F)}];
 
 (* Integrate from boundary data {r0, {h, h'}, {kappa, kappa'}} over range, for bc = "In" or "Up".
-   Returns r -> {{h, h'}, {kappa, kappa'}} built from the interpolating functions, and the interpolating P. *)
+   Returns r -> {{h, h'}, {kappa, kappa'}} built from the interpolating functions, and the interpolating P.
+   The steps are not capped (MaxStepSize -> 0.1 made the "Up" integration from r ~ 25/omega - 40/omega take thousands of
+   steps); they stay below about 1/omega anyway, the stability limit of the oscillating solution of the system. Between the
+   steps the interpolation is about a digit less accurate than the steps themselves, so the goals are two digits above the
+   0.7 prec of the results. *)
 integrateKappa[bc_, {r0_, hd_, kd_}, range_, {a_, m_, \[Omega]_, \[Lambda]_, \[Gamma]_}, prec_] :=
  Module[{sg = If[bc === "In", 1, -1], P, Q, r, Pd, Qd, sol, Pf, Qf},
-  Pd = toPQ[sg, kd, r0, a, m, \[Omega]]; Qd = toPQ[sg, hd, r0, a, m, \[Omega]];
+  Pd = toPQ[sg, 0, kd, r0, a, m, \[Omega]]; Qd = toPQ[sg, 1, hd, r0, a, m, \[Omega]];
   sol = NDSolve[SetPrecision[Join[odeSystem[bc][P, Q, r, a, m, \[Omega], \[Lambda], \[Gamma]],
       {P[r0] == Pd[[1]], P'[r0] == Pd[[2]], Q[r0] == Qd[[1]], Q'[r0] == Qd[[2]]}], prec],
     {P, Q}, Flatten[{r, range}],
-    AccuracyGoal -> .7 prec, PrecisionGoal -> .7 prec, WorkingPrecision -> prec, MaxSteps -> Infinity,
-    Method -> "StiffnessSwitching", InterpolationOrder -> All, StartingStepSize -> 0.1, MaxStepSize -> 0.1];
+    AccuracyGoal -> .7 prec + 2, PrecisionGoal -> .7 prec + 2, WorkingPrecision -> prec, MaxSteps -> Infinity,
+    Method -> "StiffnessSwitching", InterpolationOrder -> All, StartingStepSize -> 0.1];
   {Pf, Qf} = {P, Q} /. First[sol];
-  {Function[\[Rho], If[ListQ[\[Rho]], Function[x, {fromPQ[sg, {Qf[x], Qf'[x]}, x, a, m, \[Omega]], fromPQ[sg, {Pf[x], Pf'[x]}, x, a, m, \[Omega]]}] /@ \[Rho],
-     {fromPQ[sg, {Qf[\[Rho]], Qf'[\[Rho]]}, \[Rho], a, m, \[Omega]], fromPQ[sg, {Pf[\[Rho]], Pf'[\[Rho]]}, \[Rho], a, m, \[Omega]]}]], Pf}
+  {Function[\[Rho], If[ListQ[\[Rho]], Function[x, {fromPQ[sg, 1, {Qf[x], Qf'[x]}, x, a, m, \[Omega]], fromPQ[sg, 0, {Pf[x], Pf'[x]}, x, a, m, \[Omega]]}] /@ \[Rho],
+     {fromPQ[sg, 1, {Qf[\[Rho]], Qf'[\[Rho]]}, \[Rho], a, m, \[Omega]], fromPQ[sg, 0, {Pf[\[Rho]], Pf'[\[Rho]]}, \[Rho], a, m, \[Omega]]}]], Pf}
  ];
 
 (* component {i, j} of a r -> {{h, h'}, {kappa, kappa'}} function *)
