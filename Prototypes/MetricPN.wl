@@ -93,22 +93,35 @@ metricPNZeroQ[x_] := Module[{y, vars, vals},
    (re-expanding further when leading terms vanish identically, e.g. through cth^2 + sth^2 = 1).
    m (azimuthal number), the eigenvalue and cth, sth stay symbolic unless theta = Pi/2 ("pi2"), where cth = 0,
    sth = 1 are used from the start (much faster).  Returns {series, depth of the cancellation}. *)
-metricPNSeriesCoefficient[c_, \[Eta]_, n_, thKey_] := Module[{y, l0, nmin, extra = 0, s, k, lead},
+metricPNSeriesCoefficient[c_, \[Eta]_, n_, thKey_] := Module[{y, num, nmin, extra = 0, s, k, lead},
   If[c === 0, Return[{0, 0}]];
   y = c /. {r -> r/\[Eta]^2, \[Omega] -> \[Eta]^3 \[Omega]};
   If[thKey === "pi2", y = y /. {cth -> 0, sth -> 1}];
   If[FreeQ[y, \[Eta]], Return[{y, 0}]];
-  l0 = Series[y, \[Eta] -> 0];
-  If[Head[l0] =!= SeriesData, Return[{y, 0}]];
-  nmin = l0[[4]]/l0[[6]];
+  (* leading power estimated numerically (Series[y, \[Eta] -> 0] never returns for coefficients that vanish
+     identically, which happens); identically vanishing coefficients are dropped *)
+  num = metricPNNumericLead[y, \[Eta]];
+  If[num === Infinity, Return[{0, 0}]];
+  nmin = num;
   While[True,
     s = Series[y, {\[Eta], 0, nmin + n + extra}];
+    If[Head[s] =!= SeriesData, Return[{s, extra}]];
     k = 1; While[k <= Length[s[[3]]] && metricPNZeroQ[s[[3, k]]], k++];
     If[k > Length[s[[3]]], Break[]];
     lead = (s[[4]] + k - 1)/s[[6]];
     If[lead - nmin <= extra, Break[]];
     extra = lead - nmin];
   {s, extra}
+];
+
+(* leading power of \[Eta] from the scaling of |y| between two tiny values of \[Eta] at a random parameter point *)
+metricPNNumericLead[y_, \[Eta]_] := Module[{yy = y /. sth -> Sqrt[1 - cth^2], vars, vals, v0, v1, v2, e1 = 10^-10, e2 = 10^-20},
+  vars = Union[Cases[yy, s_Symbol /; !NumericQ[s] && Context[s] =!= "System`" && s =!= \[Eta], {0, Infinity}, Heads -> False]];
+  vals = Thread[vars -> RandomReal[{1/5, 4/5}, Length[vars], WorkingPrecision -> 400]];
+  v0 = Abs[N[yy /. vals /. \[Eta] -> 1/3, 300]];
+  If[v0 < 10^-200, Return[Infinity]];
+  v1 = Abs[N[yy /. vals /. \[Eta] -> e1, 300]]; v2 = Abs[N[yy /. vals /. \[Eta] -> e2, 300]];
+  Round[Log[v2/v1]/Log[e2/e1]]
 ];
 
 (* cached in memory and on disk (Prototypes/MetricPN_cache): the s = 2 coefficients take ~10 s each *)

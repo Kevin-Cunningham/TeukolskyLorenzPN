@@ -11,7 +11,7 @@ PacletDirectoryLoad[ParentDirectory[dir]];
 Get[FileNameJoin[{dir, "MetricPN.wl"}]];
 
 env[k_, d_] := With[{v = Environment[k]}, If[StringQ[v], ToExpression[v], d]];
-ord = env["ORD", 8]; l = env["L", 2]; m = env["M", 2]; av = env["A", 1/2];
+ord = env["ORD", 8]; secs = env["SECTORS", {"s2", "s1", "s0"}]; nth = env["NTHETA", 2]; l = env["L", 2]; m = env["M", 2]; av = env["A", 1/2];
 ref = Import[Environment["REF"], "RawJSON"];
 
 spec = {{"Psi+2", 2, "Lorenz"}, {"Psi-2", -2, "Lorenz"}, {"Psi+1", 1, "Lorenz"}, {"Psi-1", -1, "Lorenz"},
@@ -28,7 +28,7 @@ num[v_List] := v[[1]] + I v[[2]];
 Do[
   Module[{pn, th = If[thn == 1, Pi/2, 1]},
     pn = MetricPN[fields, l, m, {\[Eta]}, "Theta" -> th, "Sectors" -> {sec}, "Frequency" -> m/(r0^(3/2) + a \[Eta]^3)];
-    Print["theta=", th, " ", sec, ": PN truncation orders ", (#[[5]]/#[[6]]) & /@ Values[pn], " (", Round[AbsoluteTime[] - t0], " s)"];
+    Print["theta=", th, " ", sec, ": PN leading / truncation orders ", (#[[4]]/#[[6]]) & /@ Values[pn], " / ", (#[[5]]/#[[6]]) & /@ Values[pn], " (", Round[AbsoluteTime[] - t0], " s)"];
     Do[
       If[Abs[e["theta"] - N[th]] < 10^-12,
         Module[{rv = Rationalize[e["r0"]], vals, numv, err},
@@ -37,5 +37,5 @@ Do[
           err = Max[Abs[vals - numv]]/Max[Abs[numv]];
           Print["   r0=", rv, ": max rel. difference = ", ScientificForm[N[err], 3]]]],
       {e, ref}]],
-  {thn, 2}, {sec, {"s2", "s1", "s0"}}];
+  {thn, nth}, {sec, secs}];
 Print["total time ", Round[AbsoluteTime[] - t0], " s"];
