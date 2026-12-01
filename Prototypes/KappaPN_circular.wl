@@ -259,7 +259,8 @@ kpnTidy[s_SeriesData, top_, w_] := kpnNrm[MapAt[Map[Expand[# /. lz -> lr + Log[w
 Options[KappaPNDiagonal] = {"UBCacheFile" -> None, "Verbose" -> False};
 
 (* Returns <|"Up", "In" -> kappa_ll(r) outside/inside the orbit as series in eta (functions of r, r0, a; lr = Log[r]),
-   amplitudes, and the ingredients|>. *)
+   amplitudes, and the ingredients|>. For l + m odd the mode vanishes (S_l(pi/2) = 0) and "Up", "In" are 0. *)
+KappaPNDiagonal[l_Integer, m_Integer, a_, P_Integer, OptionsPattern[]] /; 1 <= Abs[m] <= l && OddQ[l + m] := <|"Up" -> 0, "In" -> 0, "l" -> l, "m" -> m, "a" -> a|>;
 KappaPNDiagonal[l_Integer, m_Integer, a_, P_Integer, OptionsPattern[]] /; 1 <= Abs[m] <= l && P <= 4 l + 1 :=
  Module[{eta = Global`\[Eta], w = Global`\[Omega], r = Global`r, e, K, c, nuSer, lamE, d, dE, ang, lam, up, hup, kup, hin, kin, res, t, vb = OptionValue["Verbose"], cache = OptionValue["UBCacheFile"]},
   K = Ceiling[(P + 12)/3] + 4;
@@ -292,3 +293,42 @@ KappaPNDiagonal[l_Integer, m_Integer, a_, P_Integer, OptionsPattern[]] /; 1 <= A
     "gamma" -> ang["gamma"], "lambda" -> lam, "S0" -> ang["S0"],
     "UpRaw" -> up,
     "UpResidual" -> kpnNrm[kpnPolySeries[kpnOp[Normal[kup], l, m, a, lam, eta, w, r], eta, kup[[5]]] - (r^2/eta^4 + a^2 ang["gamma"]) hup/2]|>]];
+
+
+(* ::Section:: *)
+(*Coupled modes kappa_lj, j = l +- 2*)
+
+
+(* The trace mode (l, m), h_l S_l, also sources the S_j component of kappa through cos^2(theta):
+     O_j kappa_lj = (1/2) a^2 gamma_lj h_l,   O_j h_l = (lambda_l - lambda_j) h_l,
+   so that q_lj h_l, q_lj = a^2 gamma_lj/(2 (lambda_l - lambda_j)), is a particular solution on each side of the orbit.
+   Its derivative jumps at r0; adding the homogeneous solutions of O_j that make kappa_lj and its derivative continuous
+   (the Wronskian terms) gives
+     kappa_lj(r) = q_lj (h_l(r) - S_l(pi/2)/S_j(pi/2) h_j(r)),
+   with h_l, h_j the trace fields of the modes l and j. gamma_lj is of order one for j = l +- 2, so kappa_lj is of
+   relative order eta^4 (2PN) compared with kappa_ll; for j = l +- 4 it is of relative order eta^10. Modes with l + m odd
+   vanish for an equatorial orbit. *)
+
+(* Trace field h_l = ZI hup (r > r0), ZH hin (r < r0) to relative order Pj <= 2 l, from the order-by-order solutions *)
+kpnTraceField[l_, m_, a_, Pj_] := Module[{eta = Global`\[Eta], w = Global`\[Omega], r = Global`r, ang, lam, hin, hup, hi, hu, Dl, W, ups, s0, c, back},
+  ang = kpnAngular[l, l, m, a, eta, w, Ceiling[(Pj + 4)/3] + 1]; lam = ang["lambda"];
+  hin = eta^l kpnSolveODE[0, l, m, a, lam, eta, w, r, r^l, Pj + 1];
+  hup = eta^(-l - 1) kpnSolveODE[0, l, m, a, lam, eta, w, r, r^(-l - 1), Pj + 1];
+  {hi, hu} = kpnAtOrbit[#, m, a, eta, w, r] & /@ {hin, hup};
+  Dl = yS^4/eta^4 - 2 yS^2/eta^2 + a^2;
+  W = Dl (hi[[1]] hu[[2]] - hu[[1]] hi[[2]]);
+  ups = Series[(yS^4/eta^4) (1 + a eta^3/yS^3)/Sqrt[1 - 3 eta^2/yS^2 + 2 a eta^3/yS^3], {eta, 0, Pj + 4}];
+  s0 = Series[ang["S0"] /. w -> m/(yS^3 + a eta^3), {eta, 0, Pj + 4}];
+  c = 4 (-4 Pi (yS^4/eta^4) s0)/ups;
+  back[s_] := MapAt[Map[Collect[kpnSimp[#] /. Log[yS] -> Log[r0]/2 /. yS -> Sqrt[r0], {r, lr, Log[r0]}, Simplify] &, #] &, kpnNrm[s], 3];
+  <|"Up" -> back[c hi[[1]]/W kpnOnShell[hup, m, a, eta, w]], "In" -> back[c hu[[1]]/W kpnOnShell[hin, m, a, eta, w]], "S0" -> ang["S0"], "lambda" -> lam|>];
+
+(* kappa_lj for j = l +- 2 (j >= |m|, l + m even), to relative order Pj of its own leading term *)
+KappaPNOffDiagonal[l_Integer, j_Integer, m_Integer, a_, Pj_Integer] /; Abs[l - j] == 2 && 1 <= Abs[m] <= Min[l, j] && EvenQ[l + m] && Pj <= 2 Min[l, j] :=
+ Module[{eta = Global`\[Eta], w = Global`\[Omega], fl, fj, ang, q, ratio, on},
+  fl = kpnTraceField[l, m, a, Pj]; fj = kpnTraceField[j, m, a, Pj];
+  ang = kpnAngular[l, j, m, a, eta, w, Ceiling[(Pj + 4)/3] + 1];
+  on[x_] := Series[x /. w -> m/(r0^(3/2) + a eta^3), {eta, 0, Pj + 2}];
+  q = on[a^2 ang["gamma"]/(2 (fl["lambda"] - fj["lambda"]))];
+  ratio = on[fl["S0"]/fj["S0"]];
+  <|"Up" -> q (fl["Up"] - ratio fj["Up"]), "In" -> q (fl["In"] - ratio fj["In"]), "q" -> q, "S0Ratio" -> ratio, "gamma" -> ang["gamma"], "TraceUp" -> fl["Up"], "TraceIn" -> fl["In"]|>];
