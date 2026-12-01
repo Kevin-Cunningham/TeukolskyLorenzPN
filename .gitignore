@@ -7,3 +7,6 @@ Tests/KappaParticularMSTvsIntegrator.wls
 
 # cached PN radial series
 Prototypes/cache_radialPN/
+
+# cached PN expansions of the metric reconstruction operators (Prototypes/MetricPN.wl)
+Prototypes/MetricPN_cache/
