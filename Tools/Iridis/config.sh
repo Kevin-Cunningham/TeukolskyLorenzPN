@@ -5,8 +5,8 @@
 : "${MATH_MODULE:=mathematica}"               # module that provides the Wolfram kernel ("none" to skip module load)
 : "${PARTITION:=batch}"
 : "${ACCOUNT:=}"                              # Slurm account, if Iridis asks for one
-: "${MAXRUN_N20:=4}"                          # tasks of each array running at once: their sum is the number of
-: "${MAXRUN_N24:=4}"                          # Mathematica kernels (licences) in use at the same time
+: "${MAXRUN_N20:=20}"                          # tasks of each array running at once: their sum is the number of
+: "${MAXRUN_N24:=26}"                          # Mathematica kernels (licences) in use at the same time (limit 64)
 : "${MAXRUN_KAPPA:=2}"
 DEPS=$(ls -d "$PACLETS"/KerrGeodesics* "$PACLETS"/SpinWeightedSpheroidalHarmonics* 2>/dev/null | paste -sd: -)
 export WORK PACLETS MATH_MODULE PARTITION ACCOUNT DEPS

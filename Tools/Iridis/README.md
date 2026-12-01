@@ -28,9 +28,9 @@ Outputs, under `$WORK = /scratch/$USER/lorenzpn`:
 ## Before the first run
 
 **Mathematica licences.** Each running task holds one kernel licence for its whole run (hours for n = 24). The
-arrays are throttled to 4 + 4 + 2 = 10 kernels at once (`MAXRUN_N20`, `MAXRUN_N24`, `MAXRUN_KAPPA` in
-`config.sh`). Ask the Iridis / iSolutions team how many concurrent kernels the university licence allows on
-Iridis, and lower these if needed: jobs that cannot get a licence fail at start-up with a licence error in the log.
+user's limit on Iridis is 64 kernels at once; the arrays run at most 20 + 26 + 2 = 48 (`MAXRUN_N20`,
+`MAXRUN_N24`, `MAXRUN_KAPPA` in `config.sh`), so everything runs together. Lower them if other Mathematica jobs
+share the licence: jobs that cannot get a licence fail at start-up with a licence error in the log.
 
 **Module name.** `config.sh` loads `module load mathematica` and then looks for `wolfram`, `math`,
 `WolframKernel` or `wolframscript`. If `module avail 2>&1 | grep -i -E 'math|wolfram'` shows another name, run
