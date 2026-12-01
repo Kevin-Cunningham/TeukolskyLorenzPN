@@ -19,4 +19,4 @@ Each file `h_<l>_<m>_<N>PN.m` holds one (l, m) mode of the Lorenz-gauge metric p
 
 ## Validation
 
-The check is Prototypes/MetricPN_validate.wls, against pybhpt-Lorenz `LorenzMetricMode` with kappa, at a = 1/2, r = 1.5 r0 and r0 = 50..400. With inputs at about 3PN, the s=2, s=1 and s=0 sectors of (2,2), (3,1), (3,3) and (4,2) converge as r0^-3.5, as their truncation predicts. Each file's header gives its own status.
+The check is Prototypes/MetricPN_validate.wls, against pybhpt-Lorenz `LorenzMetricMode` with kappa, at a = 1/2, r = 1.5 r0 and r0 = 50..400. With inputs at about 3PN, the s=2, s=1 and s=0 sectors of (2,2), (3,1), (3,3) and (4,2) converge as r0^(-7/2), as their truncation predicts. The measured slopes run from -3.44 to -3.50. Each file's header gives its own status.
