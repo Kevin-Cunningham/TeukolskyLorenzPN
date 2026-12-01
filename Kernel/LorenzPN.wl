@@ -23,7 +23,7 @@
 (**)
 (*Order: {\[Eta], n} is passed to TeukolskyRadialPN, whose "Up" series then has Floor[n/2] + 1 terms; the amplitudes*)
 (*and fields carry that many relative orders (n = 10: \[Eta]^0 ... \[Eta]^5, complete through 2.5PN).*)
-(*A string "xPN" requests n = 4 x.*)
+(*A string "xPN" instead asks for a result complete through that relative order, with n chosen automatically.*)
 
 
 (* ::Section::Closed:: *)
@@ -44,17 +44,21 @@ LorenzAmplitudesPN::usage = "LorenzAmplitudesPN[s, l, m, a, r0, {\[Eta], n}] giv
   "<|\"\[ScriptCapitalI]\" -> Z^Up, \"\[ScriptCapitalH]\" -> Z^In|> of a Lorenz-gauge Teukolsky field sourced by a point particle on a circular "<>
   "equatorial orbit of radius r0, as series in \[Eta]. They multiply the homogeneous solutions of TeukolskyRadialPN "<>
   "in its default normalization. \"Type\" -> \"Lorenz\" (default) gives (L_T)^-1 psi_0, psi_4 (s = 2, -2), phi^T_0, phi^T_2 "<>
-  "(s = 1, -1) and chi (s = 0); \"Type\" -> \"LorenzTrace\" gives h^L (s = 0). n may be a string such as \"2.5PN\".";
+  "(s = 1, -1) and chi (s = 0); \"Type\" -> \"LorenzTrace\" gives h^L (s = 0). With n a string such as \"5PN\" each amplitude is "<>
+  "truncated at that absolute PN order beyond the leading order of the field, the same for every mode (l + m odd modes start "<>
+  "half an order later and so carry one term less; the input order is chosen automatically per mode); "<>
+  "\"ExtraOrders\" -> k keeps k more orders.";
 LorenzFieldPN::usage = "LorenzFieldPN[s, l, m, a, r0, {\[Eta], n}] gives the PN expanded radial field of a Lorenz-gauge "<>
   "Teukolsky mode as <|\"\[ScriptCapitalI]\" -> f, \"\[ScriptCapitalH]\" -> f|>, pure functions of r valid outside and inside the orbit. "<>
   "With Method -> \"TeukolskyStarobinsky\" (the default for s > 0) the field is obtained from the s < 0 one through the "<>
   "Teukolsky-Starobinsky identity; Method -> \"Direct\" uses the amplitudes and homogeneous solutions of spin weight s.";
 $LorenzPNCacheDirectory::usage = "$LorenzPNCacheDirectory is the directory in which the PN radial series used by "<>
-  "LorenzAmplitudesPN are stored, one MX file per (s, l, m, n). Set it to None to disable the disk cache.";
+  "LorenzAmplitudesPN are stored, one WXF file per (s, l, m, n). Set it to None to disable the disk cache.";
 
 LorenzAmplitudesPN::static = "Static modes (m = 0) are outside the Lorenz-gauge formalism, which determines the metric perturbation up to a time integral.";
 LorenzAmplitudesPN::args = "Unsupported field: s = `1` with \"Type\" -> `2`.";
 LorenzAmplitudesPN::form = "The source integral is not of the form (A R + B R')/W.";
+LorenzAmplitudesPN::order = "Could not reach `1`: only `2` relative orders were obtained.";
 LorenzFieldPN::method = "Unknown Method `1`; use \"Direct\" or \"TeukolskyStarobinsky\".";
 
 
@@ -122,16 +126,19 @@ $LorenzPNCacheDirectory = FileNameJoin[{$UserBaseDirectory, "ApplicationData", "
 
 (* TeukolskyRadialPN dominates the cost (about a minute per mode at n = 10): its series are kept in memory and on
    disk. The files hold expressions in the private symbols of this package; delete them after a change to PN.wl. *)
-radialSeries[s_, l_, m_, n_] := radialSeries[s, l, m, n] = Module[{file = None, Rpn, res},
+radialSeries[s_, l_, m_, n_] := radialSeries[s, l, m, n] = Module[{base, file = None, Rpn, res},
   If[StringQ[$LorenzPNCacheDirectory],
-    file = FileNameJoin[{$LorenzPNCacheDirectory, StringRiffle[{"R", "s" <> ToString[s], "l" <> ToString[l],
-       "m" <> ToString[m], "n" <> ToString[n]}, "_"] <> ".mx"}];
-    If[FileExistsQ[file], Return[Import[file, "MX"], Module]]];
+    base = FileNameJoin[{$LorenzPNCacheDirectory, StringRiffle[{"R", "s" <> ToString[s], "l" <> ToString[l],
+       "m" <> ToString[m], "n" <> ToString[n]}, "_"]}];
+    file = base <> ".wxf";   (* WXF is portable between machines; MX files of earlier versions are still read *)
+    If[FileExistsQ[file], Return[Import[file, "WXF"], Module]];
+    If[FileExistsQ[base <> ".mx"], res = Quiet@Import[base <> ".mx", "MX"];
+      If[AssociationQ[res], Quiet@Export[file, res, "WXF"]; Return[res, Module]]]];
   Rpn = TeukolskyRadialPN[s, l, m, aP, wP, {\[Eta]P, n}];
   res = <|"In" -> Rpn["In"][rP], "Up" -> Rpn["Up"][rP]|>;
   If[StringQ[file],
     If[!DirectoryQ[$LorenzPNCacheDirectory], Quiet@CreateDirectory[$LorenzPNCacheDirectory, CreateIntermediateDirectories -> True]];
-    Quiet@Export[file, res, "MX"]];
+    Quiet@Export[file, res, "WXF"]];
   res];
 
 omegaOrbit[m_] := m/(r0P^(3/2) + aP \[Eta]P^3);   (* \[Omega] = m \[CapitalOmega], with its \[Eta]^3 carried by the series *)
@@ -151,8 +158,47 @@ eigenvalueSeries[s_, l_, m_, kg_] := Normal[Series[SpinWeightedSpheroidalEigenva
 (*Amplitudes*)
 
 
-toTerms[n_Integer] := n;
-toTerms[pn_String] := Round[4 ToExpression[StringReplace[pn, "PN" -> ""]]];
+(* Order specifications. An integer n is the number of terms asked of TeukolskyRadialPN and the result keeps
+   whatever orders survive. A string "xPN" asks for a result that ends at absolute order xPN beyond the leading
+   (Newtonian) order of the field, the same for every mode: the modes with l + m even start at the leading order
+   and get 2 x + 1 relative orders, those with l + m odd start half a PN order later and get 2 x. "ExtraOrders"
+   adds to both. The number of input terms is then chosen per mode and field, and raised until every component has
+   enough orders (cancellations in the source, as for the inner s = -1, l = 1 amplitude, cost orders), and the
+   result is truncated to exactly that length. *)
+pnOrders[pn_String] := Round[2 ToExpression[StringReplace[pn, "PN" -> ""]]] + 1;
+
+(* Leading power of \[Eta] of the radial field for l + m even, the same for every such mode (l + m odd: one more;
+   found by inspection of the modes l <= 5). The only exception met so far is the inner field of s = -1, l = 1, whose
+   first three orders cancel: with an absolute cutoff it simply has fewer terms. *)
+leadingPower[-2, "Lorenz"] = -5; leadingPower[-1, "Lorenz"] = -6; leadingPower[0, "Lorenz"] = -4;
+leadingPower[0, "LorenzTrace"] = 2; leadingPower[1, "Lorenz"] = -2; leadingPower[2, "Lorenz"] = 3;
+
+topOrder[z_SeriesData] := z[[5]]/z[[6]];
+topOrder[0] = Infinity;      (* identically vanishing *)
+topOrder[_] := -Infinity;    (* a degenerate result of too few input terms *)
+leadOrder[z_SeriesData] := z[[4]]/z[[6]];
+(* O[x]^top is a division for top < 0 (Series::sbyc), so the order term is built directly *)
+cutAt[z_SeriesData, top_] := z + SeriesData[\[Eta]P, 0, {}, top z[[6]], top z[[6]], z[[6]]];
+cutAt[z_, _] := z;
+
+(* fields[n] gives the association of the radial fields as series in \[Eta]P, whose absolute orders decide whether n
+   is enough; result[n] is what is returned, cut[z, key, fields, top] truncates one component of it *)
+toOrder[fields_, result_, cut_, n_Integer, __] := result[n];
+toOrder[fields_, result_, cut_, pn_String, extra_, s_, type_] := Module[{k0 = pnOrders[pn] + extra, top, n, F, have, iter = 0},
+  top = leadingPower[s, type] + k0;
+  n = Max[4, 4 Ceiling[(k0 - 2)/2]];   (* multiples of 4 (n = 20 for 5PN, 24 with 3 extra orders), so that all modes share the cache *)
+  While[True,
+    F = Quiet[fields[n], {Series::sbyc, Power::infy, Infinity::indet}];
+    have = Min[topOrder /@ Values[F]];
+    If[have >= top || iter >= 6, Break[]];
+    n += 2 Ceiling[top - have]; iter++];
+  If[have < top, Message[LorenzAmplitudesPN::order, pn, have - leadingPower[s, type]]];
+  Association @ KeyValueMap[#1 -> cut[#2, #1, F, top] &, result[n]]];
+
+
+(* ::Section::Closed:: *)
+(*Amplitudes*)
+
 
 amplitudes[s_, l_, m_, n_, type_] := amplitudes[s, l, m, n, type] = Module[
   {coeffs, Rpn, in, up, Wpn, \[CapitalDelta], lamPN, kg, SHg, Sv, sub, top},
@@ -176,13 +222,15 @@ amplitudes[s_, l_, m_, n_, type_] := amplitudes[s, l, m, n, type] = Module[
 
 fieldQ[s_, type_] := MatchQ[{type, s}, {"Lorenz", -2 | -1 | 0 | 1 | 2} | {"LorenzTrace", 0}];
 
-Options[LorenzAmplitudesPN] = {"Type" -> "Lorenz"};
+Options[LorenzAmplitudesPN] = {"Type" -> "Lorenz", "ExtraOrders" -> 0};
 
 LorenzAmplitudesPN[s_Integer, l_Integer, m_Integer, a_, r0_, {\[Eta]_, n_}, OptionsPattern[]] /; l >= Max[Abs[s], Abs[m]] :=
  Module[{type = OptionValue["Type"]},
   If[!fieldQ[s, type], Message[LorenzAmplitudesPN::args, s, type]; Return[$Failed]];
   If[m == 0, Message[LorenzAmplitudesPN::static]; Return[$Failed]];
-  amplitudes[s, l, m, toTerms[n], type] /. {aP -> a, r0P -> r0, \[Eta]P -> \[Eta]}
+  toOrder[directField[s, l, m, #, type] &, amplitudes[s, l, m, #, type] &,
+     Function[{z, key, F, top}, If[Head[z] === SeriesData && Head[F[key]] === SeriesData, cutAt[z, leadOrder[z] + top - leadOrder[F[key]]], z]],
+     n, OptionValue["ExtraOrders"], s, type] /. {aP -> a, r0P -> r0, \[Eta]P -> \[Eta]}
  ];
 
 
@@ -211,17 +259,16 @@ tsField[s_, l_, m_, n_] := Module[{minus = directField[-s, l, m, n, "Lorenz"], c
   c = tsConstant[s, l, m, Ceiling[n/3] + 1];
   Assuming[{rP > 0, r0P > 0, \[Eta]P > 0, 1 > aP >= 0}, Map[Nest[opD[m], #, 2 s]/c &, minus]]];
 
-Options[LorenzFieldPN] = {"Type" -> "Lorenz", Method -> Automatic};
+Options[LorenzFieldPN] = {"Type" -> "Lorenz", Method -> Automatic, "ExtraOrders" -> 0};
 
 LorenzFieldPN[s_Integer, l_Integer, m_Integer, a_, r0_, {\[Eta]_, n_}, OptionsPattern[]] /; l >= Max[Abs[s], Abs[m]] :=
- Module[{type = OptionValue["Type"], method = OptionValue[Method], nn = toTerms[n], res},
+ Module[{type = OptionValue["Type"], method = OptionValue[Method], res},
   If[!fieldQ[s, type], Message[LorenzAmplitudesPN::args, s, type]; Return[$Failed]];
   If[m == 0, Message[LorenzAmplitudesPN::static]; Return[$Failed]];
   If[method === Automatic, method = If[s > 0, "TeukolskyStarobinsky", "Direct"]];
-  res = Switch[method,
-    "Direct", directField[s, l, m, nn, type],
-    "TeukolskyStarobinsky", If[s > 0, tsField[s, l, m, nn], directField[s, l, m, nn, type]],
-    _, Message[LorenzFieldPN::method, method]; Return[$Failed]];
+  If[!MatchQ[method, "Direct" | "TeukolskyStarobinsky"], Message[LorenzFieldPN::method, method]; Return[$Failed]];
+  res = With[{f = If[method === "TeukolskyStarobinsky" && s > 0, tsField[s, l, m, #], directField[s, l, m, #, type]] &},
+    toOrder[f, f, Function[{z, key, F, top}, cutAt[z, top]], n, OptionValue["ExtraOrders"], s, type]];
   Map[Function[f, With[{body = f /. {aP -> a, r0P -> r0, \[Eta]P -> \[Eta]}}, Function[x, Evaluate[body /. rP -> x]]]], res]
  ];
 
