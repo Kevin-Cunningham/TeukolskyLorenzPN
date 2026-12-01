@@ -8,6 +8,7 @@
 : "${MAXRUN_N20:=20}"                          # tasks of each array running at once: their sum is the number of
 : "${MAXRUN_N24:=26}"                          # Mathematica kernels (licences) in use at the same time (limit 64)
 : "${MAXRUN_KAPPA:=2}"
+: "${MAXRUN_FILL:=16}"                         # 20 + 26 + 2 + 16 = 64
 DEPS=$(ls -d "$PACLETS"/KerrGeodesics* "$PACLETS"/SpinWeightedSpheroidalHarmonics* 2>/dev/null | paste -sd: -)
 export WORK PACLETS MATH_MODULE PARTITION ACCOUNT DEPS
 

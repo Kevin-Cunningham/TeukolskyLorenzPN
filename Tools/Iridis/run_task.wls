@@ -64,6 +64,13 @@ Do[Module[{ss = c[[1]], type = c[[2]], file, Z, F, t, sl},
    If[l < Max[Abs[ss], 1], Continue[]];
    file = FileNameJoin[{dir, type <> "_s" <> ToString[ss] <> "_l" <> ToString[l] <> "_m" <> ToString[m] <> ".m"}];
    If[FileExistsQ[file], Print[FileNameTake[file], " exists, skipped"]; Continue[]];
+   (* chi and h^L vanish identically for l + m odd: write the zero file without computing the radial series *)
+   If[ss == 0 && OddQ[l + m],
+     Put[<|"s" -> ss, "l" -> l, "m" -> m, "Type" -> type, "Order" -> pn, "ExtraOrders" -> extra,
+        "Variables" -> {"a", "r0", "eta", "r"}, "FieldMethod" -> "Direct",
+        "Amplitudes" -> <|"\[ScriptCapitalI]" -> 0, "\[ScriptCapitalH]" -> 0|>,
+        "Field" -> <|"\[ScriptCapitalI]" -> 0, "\[ScriptCapitalH]" -> 0|>|>, file];
+     Print[type, " s=0 l=", l, " m=", m, ": vanishes (l + m odd), wrote ", file]; Continue[]];
    t = First@AbsoluteTiming[
       (* s > 0: the field comes from s < 0 by Teukolsky-Starobinsky; its own amplitudes would need the s > 0 radial
          series, as costly as the s < 0 ones, so they are left out unless AMP_POSITIVE=1 *)

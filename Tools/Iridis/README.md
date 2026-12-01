@@ -9,6 +9,7 @@ per mode.
 | `tasks_n20.txt` | s = -1 (and s = +1 by Teukolsky-Starobinsky): (4,3), (4,4), (6,1)-(6,5), (7,1)-(7,6); s = 0 (chi and h^L): (4,2), (4,4), (6,2), (6,4), (7,1), (7,3), (7,5); 5PN, n = 20 | 20 | 8 GB, 8 h |
 | `tasks_n24.txt` | s = -2 (and s = +2): 2 <= l <= 7 except (2,1); 5PN plus 3 extra orders, n = 24 | 26 | 16 GB, 48 h |
 | `tasks_kappa.txt` | kappa_ll at 5PN (P = 10) for (1,1), (2,2), `Prototypes/KappaPN_run.wls` | 2 | 4 GB, 12 h |
+| `tasks_fill.txt` | the field files of every other l <= 7 mode (s = -1, 0 at 5PN, s = -2 (2,1) at 5PN + 3), from the radial series already cached, so that `Results/LorenzPN/5PN` and `5PN_extra3` are complete for `MetricModePNFromFiles`; chi and h^L of l + m odd are written as zero without computing | 37 | 8 GB, 4 h |
 | `tasks_test.txt` | s = -1, (2,2) at 1PN: a one-minute check of the setup | 1 | 4 GB, 30 min |
 
 The modes left out are already in `Results/LorenzPN/RadialSeriesCache` (see `Results/LorenzPN/README.md`). Every
@@ -28,8 +29,8 @@ Outputs, under `$WORK = /scratch/$USER/lorenzpn`:
 ## Before the first run
 
 **Mathematica licences.** Each running task holds one kernel licence for its whole run (hours for n = 24). The
-user's limit on Iridis is 64 kernels at once; the arrays run at most 20 + 26 + 2 = 48 (`MAXRUN_N20`,
-`MAXRUN_N24`, `MAXRUN_KAPPA` in `config.sh`), so everything runs together. Lower them if other Mathematica jobs
+user's limit on Iridis is 64 kernels at once; the arrays run at most 20 + 26 + 2 + 16 = 64 (`MAXRUN_N20`,
+`MAXRUN_N24`, `MAXRUN_KAPPA`, `MAXRUN_FILL` in `config.sh`). Lower them if other Mathematica jobs
 share the licence: jobs that cannot get a licence fail at start-up with a licence error in the log.
 
 **Module name.** `config.sh` loads `module load mathematica` and then looks for `wolfram`, `math`,
@@ -66,7 +67,7 @@ Tools/Iridis/submit.sh all
 Tools/Iridis/status.sh
 ```
 
-`submit.sh n20`, `n24` or `kappa` submits one array. Resubmitting skips finished tasks (those with a `.done`
+`submit.sh n20`, `n24`, `kappa` or `fill` submits one array. Resubmitting skips finished tasks (those with a `.done`
 marker), so after a timeout or a licence failure just run the same `submit.sh` again; to give the n = 24 tasks
 more memory, edit `16G` in `submit.sh`. After `git pull` of a change to `Kernel/PN.wl`, delete
 `$WORK/cache` (the series depend on it).
