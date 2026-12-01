@@ -1,0 +1,4 @@
+# [Claude-authored] kappa_ll at 5PN (P = 10) for the two modes still missing, via Prototypes/KappaPN_run.wls.
+# kind l m P
+kappa 1 1 10
+kappa 2 2 10

@@ -1,0 +1,22 @@
+# [Claude-authored] s = -1 (gives s = +1 by Teukolsky-Starobinsky) and s = 0 (chi and h^L), 5PN (n = 20).
+# kind s l m extra   (one task per line; '#' lines are skipped)
+amp -1 4 3 0
+amp -1 4 4 0
+amp -1 6 1 0
+amp -1 6 2 0
+amp -1 6 3 0
+amp -1 6 4 0
+amp -1 6 5 0
+amp -1 7 1 0
+amp -1 7 2 0
+amp -1 7 3 0
+amp -1 7 4 0
+amp -1 7 5 0
+amp -1 7 6 0
+amp 0 4 2 0
+amp 0 4 4 0
+amp 0 6 2 0
+amp 0 6 4 0
+amp 0 7 1 0
+amp 0 7 3 0
+amp 0 7 5 0

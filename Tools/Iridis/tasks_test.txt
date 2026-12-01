@@ -1,0 +1,2 @@
+# [Claude-authored] A quick check of the setup: s = -1, (2,2) at 1PN, about a minute.
+amp -1 2 2 0 1PN

@@ -1,0 +1,28 @@
+# [Claude-authored] s = -2 (gives s = +2 by Teukolsky-Starobinsky), 5PN plus 3 extra orders (n = 24), l <= 7 except (2,1).
+# kind s l m extra   (ordered by l so that the cheap modes finish first)
+amp -2 2 2 3
+amp -2 3 1 3
+amp -2 3 2 3
+amp -2 3 3 3
+amp -2 4 1 3
+amp -2 4 2 3
+amp -2 4 3 3
+amp -2 4 4 3
+amp -2 5 1 3
+amp -2 5 2 3
+amp -2 5 3 3
+amp -2 5 4 3
+amp -2 5 5 3
+amp -2 6 1 3
+amp -2 6 2 3
+amp -2 6 3 3
+amp -2 6 4 3
+amp -2 6 5 3
+amp -2 6 6 3
+amp -2 7 1 3
+amp -2 7 2 3
+amp -2 7 3 3
+amp -2 7 4 3
+amp -2 7 5 3
+amp -2 7 6 3
+amp -2 7 7 3
