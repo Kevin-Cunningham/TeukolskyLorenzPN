@@ -1,0 +1,4 @@
+<|"s" -> 0, "l" -> 5, "m" -> 4, "Type" -> "Lorenz", "Order" -> "3PN", 
+ "Variables" -> {"a", "r0", "eta", "r"}, "FieldMethod" -> "Direct", 
+ "Amplitudes" -> <|"\[ScriptCapitalI]" -> 0, "\[ScriptCapitalH]" -> 0|>, 
+ "Field" -> <|"\[ScriptCapitalI]" -> 0, "\[ScriptCapitalH]" -> 0|>|>
