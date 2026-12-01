@@ -23,6 +23,7 @@ case "${1:-}" in
   n24)   submit n24   "$REPO/Tools/Iridis/tasks_n24.txt"   16G 48:00:00 "$MAXRUN_N24" ;;
   kappa) submit kappa "$REPO/Tools/Iridis/tasks_kappa.txt" 4G  12:00:00 "$MAXRUN_KAPPA" ;;
   fill)  submit fill  "$REPO/Tools/Iridis/tasks_fill.txt"  8G  4:00:00  "$MAXRUN_FILL" ;;
+  h5pn)  submit h5pn  "$REPO/Tools/Iridis/tasks_h5PN.txt"  32G 72:00:00 "$MAXRUN_H5PN" ;;   # not part of "all"
   all)   "$0" n20; "$0" n24; "$0" kappa; "$0" fill ;;
   *) sed -n '2,6p' "$0"; exit 1 ;;
 esac

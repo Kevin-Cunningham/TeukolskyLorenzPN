@@ -10,6 +10,7 @@ per mode.
 | `tasks_n24.txt` | s = -2 (and s = +2): 2 <= l <= 7 except (2,1); 5PN plus 3 extra orders, n = 24 | 26 | 16 GB, 48 h |
 | `tasks_kappa.txt` | kappa_ll at 5PN (P = 10) for (1,1), (2,2), `Prototypes/KappaPN_run.wls` | 2 | 4 GB, 12 h |
 | `tasks_fill.txt` | the field files of every other l <= 7 mode (s = -1, 0 at 5PN, s = -2 (2,1) at 5PN + 3), from the radial series already cached, so that `Results/LorenzPN/5PN` and `5PN_extra3` are complete for `MetricModePNFromFiles`; chi and h^L of l + m odd are written as zero without computing | 37 | 8 GB, 4 h |
+| `tasks_h5PN.txt` | prepared, not submitted: the inputs for complete 5PN h_ab (s = -2 with 5 extra orders, n = 28; s = -1 and s = 0 with 2, n = 24; all l <= 7). `submit.sh h5pn`, on its own, after checking `$MetricModePNExtraOrders` | 83 | 32 GB, 72 h |
 | `tasks_test.txt` | s = -1, (2,2) at 1PN: a one-minute check of the setup | 1 | 4 GB, 30 min |
 
 The modes left out are already in `Results/LorenzPN/RadialSeriesCache` (see `Results/LorenzPN/README.md`). Every
