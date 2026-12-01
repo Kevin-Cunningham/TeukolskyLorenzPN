@@ -13,8 +13,10 @@
 
 
 BeginPackage["Teukolsky`TeukolskyMode`",
-	{"Teukolsky`TeukolskyRadial`",
+	{"Teukolsky`",
+	 "Teukolsky`TeukolskyRadial`",
 	 "Teukolsky`ConvolveSource`",
+	 "Teukolsky`ConvolveLorenzSource`",
 	 "KerrGeodesics`",
 	 "KerrGeodesics`KerrGeoOrbit`",
      "KerrGeodesics`OrbitalFrequencies`",
@@ -60,6 +62,9 @@ TeukolskyPointParticleMode::mino = "Orbit parametrization \"`1`\" is not current
 TeukolskyPointParticleMode::sopt = "Option `1` not supported for static (\[Omega]=0) modes.";
 
 
+TeukolskyPointParticleMode::lorenztrace = "Source type \"LorenzTrace\" requires s=0 but s=`1` given.";
+
+
 (* ::Subsection::Closed:: *)
 (*Begin Private section*)
 
@@ -75,7 +80,7 @@ SyntaxInformation[TeukolskyPointParticleMode] =
  {"ArgumentsPattern" -> {_, _, _, _., _., _, OptionsPattern[]}};
 
 
-Options[TeukolskyPointParticleMode] = {"Domain" -> Automatic, "SourceType" -> Automatic};
+Options[TeukolskyPointParticleMode] = {"Domain" -> Automatic, "SourceType" -> Automatic, "SphericalTerms" -> Automatic};
 
 
 TeukolskyPointParticleMode[s_Integer, l_Integer, m_Integer, n_Integer, k_Integer, orbit_KerrGeoOrbitFunction, opts:OptionsPattern[]] /; AllTrue[orbit["Frequencies"], InexactNumberQ] :=
@@ -112,7 +117,7 @@ TeukolskyPointParticleMode[s_Integer, l_Integer, m_Integer, n_Integer, k_Integer
 
   domain = OptionValue["Domain"];
   If[MatchQ[domain, {_?NumericQ, _?NumericQ}],
-    If[\[Omega] == 0, Message[TeukolskyPointParticleMode::sout, "Domain"]; Return[$Failed]];
+    If[\[Omega] == 0, Message[TeukolskyPointParticleMode::sopt, "Domain"]; Return[$Failed]];
     R = Ruser = TeukolskyRadial[s, l, m, a, \[Omega], Method ->
       {"NumericalIntegration", "Domain"-> {"In" -> domain, "Up" -> domain}}];
   ,
@@ -124,17 +129,41 @@ TeukolskyPointParticleMode[s_Integer, l_Integer, m_Integer, n_Integer, k_Integer
     rmax = p/(1-e);
     Module[{eps=2/10^Floor[Precision[{p,e}]]}, rmin = (1-eps)rmin; rmax = (1+eps)rmax];
     If[\[Omega] != 0,
-      R = TeukolskyRadial[s, l, m, a, \[Omega], Method->{"NumericalIntegration","Domain"-> {"In"->{rmin,rmax}, "Up"->{rmin,rmax}}},
-        "Amplitudes" -> <|"In"-> R["In"]["UnscaledAmplitudes"], "Up"-> R["Up"]["UnscaledAmplitudes"]|>,
-        "RenormalizedAngularMomentum"-> R["In"]["RenormalizedAngularMomentum"], "Eigenvalue" -> R["In"]["Eigenvalue"]];
+      (* Interpolating solutions over the radial range of the orbit.  The integration starts from the
+         values of the global solutions at the edges of the range, with precision and accuracy goals two
+         digits below the working precision, so that the accuracy of the global solutions is retained.
+         The global solutions are only used when their domains cover the range of the orbit. *)
+      Module[{wp = Precision[{a, \[Omega]}], covers},
+        covers[bc_] := Module[{dom = R[bc]["Domain"]}, dom === All || (ListQ[dom] && dom[[1]] <= rmin && rmax <= dom[[2]])];
+        If[covers["In"] && covers["Up"],
+          R = TeukolskyRadial[s, l, m, a, \[Omega], Method->{"NumericalIntegration","Domain"-> {"In"->{rmin,rmax}, "Up"->{rmin,rmax}},
+              "BoundaryData" -> <|"In" -> Append[R["In"][rmin, {0, 1}], rmin], "Up" -> Append[R["Up"][rmax, {0, 1}], rmax]|>},
+            PrecisionGoal -> wp - 2, AccuracyGoal -> wp - 2,
+            "Amplitudes" -> <|"In"-> R["In"]["UnscaledAmplitudes"], "Up"-> R["Up"]["UnscaledAmplitudes"]|>,
+            "RenormalizedAngularMomentum"-> R["In"]["RenormalizedAngularMomentum"], "Eigenvalue" -> R["In"]["Eigenvalue"]];,
+          R = TeukolskyRadial[s, l, m, a, \[Omega], Method->{"NumericalIntegration","Domain"-> {"In"->{rmin,rmax}, "Up"->{rmin,rmax}}},
+            "Amplitudes" -> <|"In"-> R["In"]["UnscaledAmplitudes"], "Up"-> R["Up"]["UnscaledAmplitudes"]|>,
+            "RenormalizedAngularMomentum"-> R["In"]["RenormalizedAngularMomentum"], "Eigenvalue" -> R["In"]["Eigenvalue"]];
+        ];
+      ];
     ];
   ,
     rmin = rmax = p;
   ];
   
-  S = SpinWeightedSpheroidalHarmonicS[s, l, m, a \[Omega]];
+  S = If[IntegerQ[OptionValue["SphericalTerms"]],
+    SpinWeightedSpheroidalHarmonicS[s, l, m, a \[Omega], Method -> {"SphericalExpansion", "NumTerms" -> OptionValue["SphericalTerms"]}],
+    SpinWeightedSpheroidalHarmonicS[s, l, m, a \[Omega]]];
 
-  Z = Teukolsky`ConvolveSource`Private`ConvolveSource[s, l, m, n, k, R, S, orbit];
+  Switch[type,
+    "Weyl" | "Maxwell" | "Scalar",
+      Z = Teukolsky`ConvolveSource`Private`ConvolveSource[s, l, m, n, k, R, S, orbit];,
+    "Lorenz",
+      Z = Teukolsky`ConvolveLorenzSource`Private`ConvolveLorenzSource[s, l, m, n, k, R, S, orbit];,
+    "LorenzTrace",
+      If[s != 0, Message[TeukolskyPointParticleMode::lorenztrace, s]; Return[$Failed]];
+      Z = Teukolsky`ConvolveLorenzSource`Private`ConvolveLorenzTraceSource[s, l, m, n, k, R, S, orbit];
+  ];
 
   assoc = <| "s" -> s, 
 		     "l" -> l,
