@@ -153,17 +153,20 @@ metricPNEigenvalue[s_, l_, m_, \[Eta]_, kg_] := Module[{g},
 seriesRelOrder[x_SeriesData] := (x[[5]] - x[[4]])/x[[6]];
 seriesRelOrder[_] := 0;
 
-(* "Frequency" -> w substitutes the PN-scaled frequency symbol \[Omega] by w at the end (and re-expands), e.g.
+(* "KappaNormalization": "WKD" (pybhpt.lorenz_kappa, Box kappa = L_T h^L) or "DDKW" (Prototypes/KappaPN_circular.wl,
+   O kappa = (1/2)(r^2 + a^2 gamma) h^L, i.e. kappa_WKD = -2 I omega kappa_DDKW).  The symbol lr (Log[r] in
+   KappaPN_circular.wl) is replaced by Log[r] in all inputs.
+   "Frequency" -> w substitutes the PN-scaled frequency symbol \[Omega] by w at the end (and re-expands), e.g.
    m/(r0^(3/2) + a \[Eta]^3) for fields from LorenzFieldPN, which are already written in terms of r0 *)
 Options[MetricPN] = {"Theta" -> Automatic, "RelativeOrder" -> Automatic, "Sectors" -> {"s2", "s1", "s0"},
-  "Frequency" -> Automatic};
+  "Frequency" -> Automatic, "KappaNormalization" -> "WKD"};
 
 MetricPN[fields_Association, l_Integer, m_Integer, {\[Eta]_Symbol, nIn_ : Automatic}, OptionsPattern[]] := Module[
   {th, n, kg, inputs, sectors, total, thSym},
   th = OptionValue["Theta"];
   thSym = If[th === Automatic, \[Theta], th];
   sectors = OptionValue["Sectors"];
-  inputs = KeyDrop[fields, "kappa"];
+  inputs = KeyDrop[fields, "kappa"] /. Global`lr -> Log[r];
   (* relative order of the expansions of the coefficients, angular functions and eigenvalues: by default one
      more than the largest relative order carried by the inputs *)
   n = Which[IntegerQ[nIn], nIn, IntegerQ[OptionValue["RelativeOrder"]], OptionValue["RelativeOrder"],
@@ -175,7 +178,8 @@ MetricPN[fields_Association, l_Integer, m_Integer, {\[Eta]_Symbol, nIn_ : Automa
       total += metricPNScale[field, \[Eta]] contribBody[field, inputs[field], l, m, n, kg, thSym, th, \[Eta]]],
     {field, Keys[$MetricPNFields]}];
   If[KeyExistsQ[fields, "kappa"] && MemberQ[sectors, "s0"],
-    Do[total += metricPNScale["kappa", \[Eta]] contribBody["chi", kj[[2]], kj[[1]], m, n, kg, thSym, th, \[Eta]],
+    Do[total += metricPNScale["kappa", \[Eta]] If[OptionValue["KappaNormalization"] === "DDKW", -2 I \[Eta]^3 \[Omega], 1] *
+        contribBody["chi", kj[[2]] /. Global`lr -> Log[r], kj[[1]], m, n, kg, thSym, th, \[Eta]],
       {kj, fields["kappa"]}]];
   (* L_T h -> h *)
   total = total/(-I \[Eta]^3 \[Omega]);
