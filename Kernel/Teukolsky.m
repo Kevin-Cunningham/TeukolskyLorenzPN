@@ -49,6 +49,7 @@ Get["Teukolsky`ConvolveSource`"];
 Get["Teukolsky`ConvolveLorenzSource`"];
 Get["Teukolsky`LorenzKappa`"];
 Get["Teukolsky`PN`"];
+Get["Teukolsky`LorenzPN`"]; (* [Claude] PN expansion of the Lorenz-gauge fields *)
 
 (* Forwarding aliases for the contexts the public symbols lived in before they were moved to Teukolsky`, so
    that fully qualified references and expressions saved with the old heads (the Documentation notebooks hold
