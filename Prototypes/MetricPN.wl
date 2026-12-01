@@ -111,8 +111,12 @@ metricPNSeriesCoefficient[c_, \[Eta]_, n_, thKey_] := Module[{y, num, nmin, extr
     lead = (s[[4]] + k - 1)/s[[6]];
     If[lead - nmin <= extra, Break[]];
     extra = lead - nmin];
-  {s, extra}
+  {metricPNTogether[s], extra}
 ];
+
+(* bring the coefficients of a series to a single fraction: keeps the products and re-expansions small *)
+metricPNTogether[s_SeriesData] := MapAt[Map[Together, #] &, s, 3];
+metricPNTogether[x_] := Together[x];
 
 (* leading power of \[Eta] from the scaling of |y| between two tiny values of \[Eta] at a random parameter point *)
 metricPNNumericLead[y_, \[Eta]_] := Module[{yy = y /. sth -> Sqrt[1 - cth^2], vars, vals, v0, v1, v2, e1 = 10^-10, e2 = 10^-20},
@@ -166,7 +170,8 @@ MetricPN[fields_Association, l_Integer, m_Integer, {\[Eta]_Symbol, nIn_ : Automa
   th = OptionValue["Theta"];
   thSym = If[th === Automatic, \[Theta], th];
   sectors = OptionValue["Sectors"];
-  inputs = KeyDrop[fields, "kappa"] /. Global`lr -> Log[r];
+  (* single-fraction coefficients: fields from the Teukolsky-Starobinsky identity are otherwise ~10^5 leaves *)
+  inputs = metricPNTogether /@ (KeyDrop[fields, "kappa"] /. Global`lr -> Log[r]);
   (* relative order of the expansions of the coefficients, angular functions and eigenvalues: by default one
      more than the largest relative order carried by the inputs *)
   n = Which[IntegerQ[nIn], nIn, IntegerQ[OptionValue["RelativeOrder"]], OptionValue["RelativeOrder"],
@@ -179,13 +184,13 @@ MetricPN[fields_Association, l_Integer, m_Integer, {\[Eta]_Symbol, nIn_ : Automa
     {field, Keys[$MetricPNFields]}];
   If[KeyExistsQ[fields, "kappa"] && MemberQ[sectors, "s0"],
     Do[total += metricPNScale["kappa", \[Eta]] If[OptionValue["KappaNormalization"] === "DDKW", -2 I \[Eta]^3 \[Omega], 1] *
-        contribBody["chi", kj[[2]] /. Global`lr -> Log[r], kj[[1]], m, n, kg, thSym, th, \[Eta]],
+        contribBody["chi", metricPNTogether[kj[[2]] /. Global`lr -> Log[r]], kj[[1]], m, n, kg, thSym, th, \[Eta]],
       {kj, fields["kappa"]}]];
   (* L_T h -> h *)
-  total = total/(-I \[Eta]^3 \[Omega]);
+  total = metricPNTogether /@ (total/(-I \[Eta]^3 \[Omega]));
   If[OptionValue["Frequency"] =!= Automatic,
     total = Map[If[Head[#] === SeriesData,
-        Series[Normal[#] /. \[Omega] -> OptionValue["Frequency"], {\[Eta], 0, #[[5]]/#[[6]] - 1}],
+        metricPNTogether[Series[Normal[#] /. \[Omega] -> OptionValue["Frequency"], {\[Eta], 0, #[[5]]/#[[6]] - 1}]],
         # /. \[Omega] -> OptionValue["Frequency"]] &, total]];
   AssociationThread[$MetricPNComponents, total]
 ];
@@ -197,12 +202,21 @@ contribBody[field_, Rser_, j_, m_, n_, kg_, thSym_, th_, \[Eta]_] := Module[
   {sec, s, Rs, Ss, lam} = $MetricPNFields[field];
   C = metricPNCoefficients[field, \[Eta], n, If[th === Pi/2, "pi2", "sym"]];
   (* enough terms in the eigenvalue for any cancellation depth seen in the coefficients *)
-  lamN = Normal[metricPNEigenvalue[s, j, m, \[Eta], Ceiling[(n + Max[C[[All, All, All, 2]]] + 2)/3]]];
-  (* m, eigenvalue and theta (cth, sth) into the coefficient series *)
+  lamN = metricPNEigenvalue[s, j, m, \[Eta], Ceiling[(n + Max[C[[All, All, All, 2]]] + 2)/3]];
+  (* m, eigenvalue and theta (cth, sth) into the coefficient series.  Each coefficient is a polynomial in the
+     eigenvalue over a denominator free of it, so the eigenvalue series enters through its powers (SeriesData
+     arithmetic), which is much faster than re-expanding the substituted expression. *)
   thRules = If[th === Automatic, {cth -> Cos[\[Theta]], sth -> Sin[\[Theta]]}, {cth -> Cos[th], sth -> Sin[th]}];
-  fix[{x_SeriesData, _}] := Series[Normal[x] /. Join[{mAz -> m, lam -> lamN}, thRules], {\[Eta], 0, x[[5]]/x[[6]] - 1}];
-  fix[{x_, _}] := x /. Join[{mAz -> m, lam -> lamN}, thRules];
-  Rd = Table[\[Eta]^(2 (i - 1)) D[Rser, {r, i - 1}], {i, Length[Rs]}];
+  fix[{x_SeriesData, _}] := Module[{xs = metricPNTogether[x /. Join[{mAz -> m}, thRules]], cl, lp},
+    lp[p_] := lp[p] = If[p == 0, 1, lamN^p];
+    metricPNTogether[Sum[
+       cl = xs[[3, q]];
+       If[cl === 0, 0,
+         If[!FreeQ[Denominator[cl], lam], Print["MetricPN: eigenvalue in a denominator"]; Abort[]];
+         \[Eta]^((xs[[4]] + q - 1)/xs[[6]]) Sum[#[[p]] lp[p - 1], {p, Length[#]}] &[CoefficientList[Numerator[cl], lam]/Denominator[cl]]],
+       {q, Length[xs[[3]]]}] + SeriesData[\[Eta], 0, {}, xs[[5]], xs[[5]], xs[[6]]]]];
+  fix[{x_, _}] := x /. Join[{mAz -> m, lam -> Normal[lamN]}, thRules];
+  Rd = Table[metricPNTogether[\[Eta]^(2 (i - 1)) D[Rser, {r, i - 1}]], {i, Length[Rs]}];
   Sd = metricPNAngular[s, j, m, \[Eta], kg, th];
-  Table[Sum[Rd[[i]] Sd[[jj]] fix[C[[k, i, jj]]], {i, Length[Rs]}, {jj, 2}], {k, 10}]
+  Table[metricPNTogether[Sum[metricPNTogether[metricPNTogether[Rd[[i]] Sd[[jj]]] fix[C[[k, i, jj]]]], {i, Length[Rs]}, {jj, 2}]], {k, 10}]
 ];
