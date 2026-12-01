@@ -198,12 +198,13 @@ opD[m_][f_] := \[Eta]P^2 D[f, rP] - I ((rP^2/\[Eta]P^4 + aP^2) omegaMarked[m] - 
 
 (* Teukolsky-Starobinsky identities for the Lorenz fields (both verified on the PN series):
      D D Psi_-1 = (1/2) Sqrt[lam^2 + 4 a w (m - a w)] Psi_+1,               lam = lambda_(s = -1)
-     D^4 Psi_-2 = (1/4) (Sqrt[Dsq] + 12 I w) Psi_+2,                       lam = lambda_(s = -2) *)
+     D^4 Psi_-2 = (1/4) (Sqrt[Dsq] + (-1)^(l+m) 12 I w) Psi_+2,            lam = lambda_(s = -2)
+   The parity sign of the 12 I w term was fixed by the l + m odd modes (errors of relative order w without it). *)
 tsConstant[1, l_, m_, kg_] := Module[{lamv = eigenvalueSeries[-1, l, m, kg], wv = omegaMarked[m]},
   Sqrt[lamv^2 + 4 aP wv (m - aP wv)]/2];
 tsConstant[2, l_, m_, kg_] := Module[{lamv = eigenvalueSeries[-2, l, m, kg], wv = omegaMarked[m]},
   (Sqrt[((lamv + 2)^2 + 4 aP m wv - 4 aP^2 wv^2) (lamv^2 + 36 aP m wv - 36 aP^2 wv^2) +
-      (2 lamv + 3) (96 aP^2 wv^2 - 48 aP m wv) + 144 wv^2 (1 - aP^2)] + 12 I wv)/4];
+      (2 lamv + 3) (96 aP^2 wv^2 - 48 aP m wv) + 144 wv^2 (1 - aP^2)] + (-1)^(l + m) 12 I wv)/4];
 
 tsField[s_, l_, m_, n_] := Module[{minus = directField[-s, l, m, n, "Lorenz"], c},
   c = tsConstant[s, l, m, Ceiling[n/3] + 1];

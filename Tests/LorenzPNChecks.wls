@@ -12,6 +12,7 @@ radii = {100, 1000, 10000}; av = 1/2; ok = True;
 Do[Module[{s = c[[1]], type = c[[2]], l = lm[[1]], m = lm[[2]], F, t, errs, slopes},
    If[l < Abs[s], Continue[]];
    t = First@AbsoluteTiming[F = LorenzFieldPN[s, l, m, a, r0, {\[Eta], ord}, "Type" -> type]];
+   If[F["\[ScriptCapitalI]"][r] === 0, Print[type, " s=", s, " l=", l, " m=", m, "  vanishes identically (l + m odd)"]; Continue[]];
    errs = Table[Module[{orbit, mode, ev},
       orbit = KerrGeoOrbit[N[av, 40], N[rv, 40], 0, 1];
       mode = TeukolskyPointParticleMode[s, l, m, orbit, "SourceType" -> type];
